@@ -20,3 +20,5 @@
 2026-11-19 snake-horoscope-2027
 2026-11-23 horse-horoscope-2027
 2026-11-26 goat-horoscope-2027
+2026-11-30 fire-element-in-each-sign
+2026-11-30 monkey-horoscope-2027
