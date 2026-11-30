@@ -531,7 +531,50 @@ const ANIM = {
 const alive = (a) => `The ${a.toLowerCase()} of ${FLOW_NAME(a)} moves like a real, living animal, never still like a statue: ${ANIM[a]}. It breathes, blinks and reacts with expressive body language, and its mouth stays closed. The ${a} guardian moves beside it with the graceful, powerful poise of a martial-arts hero from a Chinese fantasy drama, robes and cape flowing, and never speaks.`;
 const lockAnimal = (a) => `Use the saved Flow character ${FLOW_NAME(a)} exactly as it is: the same guardian (face, hair, armor and colors) and the same ${a.toLowerCase()}, identical in every scene.`;
 const LOCK_HOST = "Use the saved Flow character @Chanda exactly as she is: same face, hairstyle, outfit and jewelry in every scene.";
-const STYLE = "Vertical 9:16. Photorealistic live-action fantasy film, the look of a high-budget fantasy epic that blends Khmer royal heritage with the grandeur of a Chinese historical fantasy drama. Real human faces with natural skin texture, the zodiac characters saved in Flow, each named after its animal (@Rat, @Ox, @Tiger, @Rabbit, @Dragon, @Snake, @Horse, @Goat, @Monkey, @Rooster, @Dog, @Pig): a guardian warrior in ornate armor themed on the animal, with a lifelike animal beside them (realistic anatomy, real fur, feathers or scales), always exactly as in the saved character picture, noble and powerful (never cute toys or cartoons). Setting: a majestic Khmer temple inspired by Angkor Wat with towering carved stone, an enormous luminous full moon, deep indigo starry sky, drifting mist, a still reflecting pool with floating pink lotus flowers and ornate golden lanterns. A living, magical sky in every shot: thin silver clouds drift slowly across the moon, stars twinkle, a soft halo pulses around the moon and sky lanterns rise gently in the distance. Action and magic in the style of a Chinese fantasy (xianxia) drama: graceful wire-fu flying leaps, slow-motion martial-arts moves, flowing robes and capes, glowing sword energy and swirling qi light, always without blood, injury or fighting between characters. Golden magic: shimmering gold particles, flowing ribbons of liquid-gold light and floating gold dust that never hide a face. Physically real lighting: cool silver-blue moonlight, warm golden rim light, soft lantern glow, volumetric light rays; colors deep navy, imperial gold, ruby red and lotus pink. Cinematic depth of field, smooth slow camera movement, high-end visual effects, 4K detail. The zodiac guardians and their animals never talk and never move their mouths; only Chanda, the presenter, speaks. No text, no letters, no subtitles, no watermark, no logos, no cartoon or plastic look, no low-quality CGI.";
+// Look of every scene (Nov 2026): the golden "lucky deva" set instead of the moonlit Angkor night. Set LOOK_MODE to
+// "moon" to go back to the old night look; goldenLook() then leaves every prompt as written.
+const LOOK_MODE = "golden";
+const GOLD_SET = "a carved golden round stage with gold bars, gold ingots, open treasure chests and a golden bowl overflowing with coins, pearls and jewels, framed by red Khmer-patterned silk curtains with Cambodian flags, with warm golden clouds and Angkor-style temple spires behind";
+// Rewrites the night/moon wording of a picture or scene prompt into the golden set. Spoken words (anything inside
+// "double quotes") are never changed.
+const GOLD_RULES = [
+  [/an enormous luminous full moon(?:,| and) (?:a )?deep indigo starry sky/g, "a radiant golden sky with glowing clouds"],
+  [/Angkor Wat at night/g, "Angkor Wat in warm golden light"],
+  [/(A|a) huge (?:rising )?full moon/g, "$1 huge radiant golden sun-disc"],
+  [/full moon's/g, "golden sun-disc's"], [/full moon/g, "golden sun-disc"],
+  [/Cool silver-blue moonlight/g, "Warm golden light"], [/cool silver-blue moonlight/g, "warm golden light"],
+  [/cool silver-blue mist/g, "soft golden mist"],
+  [/silver-gold moonlight/g, "golden light"], [/silver moonlight/g, "golden light"],
+  [/Moonlight/g, "Golden light"], [/moonlight/g, "golden light"],
+  [/moonbeams/g, "golden beams"], [/moonbeam/g, "golden beam"],
+  [/Moonlit/g, "Golden-lit"], [/moonlit/g, "golden-lit"],
+  [/moon-silver/g, "golden"], [/crescent moon-blade/g, "crescent golden blade"],
+  [/deep indigo starry sky/g, "warm golden sky"], [/starry sky/g, "golden sky"], [/night sky/g, "golden sky"],
+  [/into the night\b/g, "into the golden sky"], [/the soft night/g, "the soft golden air"], [/A cold night wind/g, "A cool breeze"],
+  [/night breeze/g, "warm breeze"], [/in the night\b/g, "in the warm golden air"], [/\bnight air\b/g, "warm golden air"],
+  [/Night falls over/g, "Golden light fills"], [/the dark pond/g, "the golden pond"],
+  [/stars twinkle/g, "gold sparkles twinkle"], [/The stars reflect/g, "Gold sparkles reflect"],
+  [/the moon's glow/g, "the golden sky's glow"],
+  [/\b(the|The) moon\b(?! lantern| Goddess)/g, "$1 golden sun-disc"],
+  [/\bmoon\b(?! lantern| Goddess)/g, "golden sun-disc"],
+];
+const goldenLook = (t) => LOOK_MODE !== "golden" || typeof t !== "string" ? t
+  : t.split(/("[^"\n]*")/).map((part, i) => (i % 2 ? part : GOLD_RULES.reduce((x, [re, to]) => x.replace(re, to), part))).join("");
+// the pack's text: only picture/scene prompts change; voice-overs, subtitles, titles, captions and the bedtime story
+// (whose plot is about a moon lantern) stay as written
+const GOLD_SKIP = /English$|Khmer$|Subtitles|Voice-over|voice-over|Opening hook|Description|Title|title|Caption|caption|chapters|Hashtags|tags|Horoscope|horoscope – all|Search keywords|Topic and audience|Audio design/;
+function goldenMd(md) {
+  if (LOOK_MODE !== "golden") return md;
+  let top = "", sub = "", fence = false;
+  return md.split("\n").map((l) => {
+    if (/^```/.test(l)) { fence = !fence; return l; }
+    if (!fence && /^## /.test(l)) { top = l; sub = ""; return l; }
+    if (!fence && /^#{3,4} /.test(l)) { sub = l; return l; }
+    if (fence || /Story video/.test(top) || GOLD_SKIP.test(sub)) return l;
+    return goldenLook(l);
+  }).join("\n");
+}
+const STYLE = "Vertical 9:16. Festive golden-fortune fantasy film, like a Khmer lucky-blessing poster brought to life, with the rich photorealistic look of a high-budget fantasy epic that blends Khmer royal heritage with the grandeur of a Chinese historical fantasy drama. Real human faces with natural skin texture, the zodiac characters saved in Flow, each named after its animal (@Rat, @Ox, @Tiger, @Rabbit, @Dragon, @Snake, @Horse, @Goat, @Monkey, @Rooster, @Dog, @Pig): a guardian warrior in ornate armor themed on the animal, with a lifelike animal beside them (realistic anatomy, real fur, feathers or scales), always exactly as in the saved character picture, noble and powerful (never cute toys or cartoons). Setting in every shot: " + GOLD_SET + "; any temple terrace, steps, causeway, pond or lotus pool named in a scene is part of this golden set (golden steps, a small golden lotus pool beside the stage, golden lanterns). A living, magical golden sky in every shot: warm glowing clouds drift slowly, gold coins and gold ingots spin and rain down gently, sparkles twinkle and red-and-gold silk ribbons float in the air. Action and magic in the style of a Chinese fantasy (xianxia) drama: graceful wire-fu flying leaps, slow-motion martial-arts moves, flowing robes and capes, glowing sword energy and swirling qi light, always without blood, injury or fighting between characters. Golden magic: shimmering gold particles, flowing ribbons of liquid-gold light and floating gold dust that never hide a face. Physically real lighting: bright warm golden light, a soft glow rising from the treasure, warm golden rim light, volumetric light rays; colors imperial gold, ruby red, warm cream and jade green accents. Cinematic depth of field, smooth slow camera movement, high-end visual effects, 4K detail. The zodiac guardians and their animals never talk and never move their mouths; only Chanda, the presenter, speaks. No text, no letters, no subtitles, no watermark, no logos, no cartoon or plastic look, no low-quality CGI.";
 const STYLE_WIDE = STYLE.replace("Vertical 9:16.", "Horizontal 16:9 (standard YouTube video).");
 // ONE fixed voice for Chanda, word for word the same in every clip of every video, so Flow keeps the same voice
 const VOICE_EN = "identical in every clip of this series (the same woman, same timbre, same pitch, same accent, same speed, same energy): a young Cambodian woman in her mid-twenties speaking clear, natural English with a neutral accent, medium-high pitch, a soft, warm and bright tone, a gentle smile in her voice, the same calm, cheerful energy from the first word to the last (never louder, faster, deeper, older or more dramatic), a steady pace of about 150 words per minute, even volume, recorded close to a good studio microphone in a quiet room with no echo or reverb; no whispering, no singing, no other voices";
@@ -2169,7 +2212,8 @@ ${srtKm}\`\`\`
 \`\`\`
 ${srtEn}\`\`\`
 `;
-  return { md, srtKm, srtEn, srtVid, v60, vids, line: `${iso}: ${day} day · lucky ${lucky.join(", ")} · careful ${careful.join(", ") || "none"}${same ? " · site wording" : ""}` };
+  if (LOOK_MODE === "golden") for (const v of [v60, ...Object.values(vids)]) if (v && v.id !== "story") for (const sc of v.scenes || []) if (sc.picture) sc.picture = goldenLook(sc.picture);
+  return { md: goldenMd(md), srtKm, srtEn, srtVid, v60, vids, line: `${iso}: ${day} day · lucky ${lucky.join(", ")} · careful ${careful.join(", ") || "none"}${same ? " · site wording" : ""}` };
 }
 
 // the full set of 12 character prompts (profile pictures / collection artwork / video references)
