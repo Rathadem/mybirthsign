@@ -593,8 +593,223 @@ function kmNumber(n) {
 }
 // Google Flow prompts only: "របស់" written "របោះ" so Flow pronounces it the way it is said
 // Khmer inside the Google Flow prompts only: no "។" (a space marks the pause instead); subtitles and voice-over text keep it
-const kmFlow = (t) => kmSpeak(t).replace(/របស់/g, "របោះ").replace(/\s*។\s*/g, " ").replace(/ {2,}/g, " ").trim();
+// and never the word "bom-phot" (U+1794 U+17C6 U+1795 U+17BB U+178F), which Flow does not read right (the owner, 1 Dec 2026):
+// "ti-bom-phot" (at last) -> "នៅទីចុង", otherwise "ជាងគេ". The source text no longer uses it either.
+const kmFlow = (t) => kmSpeak(t).replace(/ទី\u1794\u17c6\u1795\u17bb\u178f/g, "នៅទីចុង").replace(/\u1794\u17c6\u1795\u17bb\u178f/g, "ជាងគេ").replace(/របស់/g, "របោះ").replace(/\s*។\s*/g, " ").replace(/ {2,}/g, " ").trim();
 const kmSpeak = (t) => t.replace(/([\u1780-\u17d3]) (?=\d)/g, "$1").replace(/\d+/g, (d) => kmNumber(Number(d)));
+// Life-lesson videos for the Studio (the owner's scripts 06–15, added 1 Dec 2026): one script a day, in turn.
+// Each line is one 10-second scene: [English voice, Khmer voice, picture]. Chanda is on camera in the first and the
+// last scene and narrates off screen in between. The pictures stay on the golden stage of the daily videos; the other
+// people in them are figures of soft golden light (no real faces), so each lesson reads like a living parable.
+// The word "ជាងគេ" is never used: Google Flow does not read it right ("ជាងគេ" is used instead).
+const LESSONS = [
+  { no: "06", en: "People Who Only Call When They Need You", km: "មនុស្សដែលរកអ្នក តែពេលគេត្រូវការ", emo: "📱", lines: [
+    ["Notice the people who only come looking for you when they need something.",
+      "សូមកត់សម្គាល់មើលមនុស្ស… ដែលរកអ្នក តែពេលគេត្រូវការអ្វីមួយប៉ុណ្ណោះ",
+      "a glowing golden phone floats in the air before her and rings softly, a figure of golden light reaching out from the screen with an open hand"],
+    ["When life is good for them, they quietly disappear, as if they never knew you.",
+      "ពេលជីវិតគេល្អ… គេបាត់ខ្លួនស្ងាត់ ដូចជាមិនដែលស្គាល់គ្នា",
+      "a figure of golden light laughs among glittering treasure on the stage, then slowly fades into golden dust and is gone, leaving an empty space"],
+    ["But the moment they have a problem, they suddenly remember your number.",
+      "តែពេលណាគេមានបញ្ហា… ស្រាប់តែគេនឹកឃើញលេខទូរស័ព្ទរបស់អ្នកភ្លាម",
+      "storm-grey clouds gather over a figure of golden light, who quickly pulls out a glowing phone; golden numbers light up and fly through the air like sparks"],
+    ["And because you have a good heart, you still go to help them, again and again.",
+      "ហើយដោយសារតែអ្នកមានចិត្តល្អ… អ្នកនៅតែទៅជួយគេ ម្តងហើយម្តងទៀត",
+      "a warm glowing heart of light rises from an open hand and floats toward a tired figure of golden light, again and again, lighting it up each time"],
+    ["Being kind does not mean you must stay ready to serve everyone, all the time.",
+      "ចិត្តល្អ មិនមែនមានន័យថា អ្នកត្រូវនៅចាំបម្រើគ្រប់គ្នា គ្រប់ពេលនោះទេ",
+      "a glowing heart of light rests inside a protective ring of golden light; many glowing hands reach toward it and stop gently at the ring"],
+    ["True friendship is never measured by what someone can take from you.",
+      "មិត្តភាពពិត… មិនមែនវាស់ដោយអ្វីដែលគេអាចយកពីអ្នកបាននោះទេ",
+      "two figures of golden light hold hands on the golden stage, and a balance scale of gold floats beside them, perfectly even"],
+  ] },
+  { no: "07", en: "Knowing When to Walk Away", km: "ដឹងថាពេលណាគួរដើរចេញ", emo: "🚶", lines: [
+    ["One of the hardest lessons in life is knowing when to walk away.",
+      "មេរៀនមួយដ៏ពិបាកជាងគេក្នុងជីវិត… គឺការដឹងថា ពេលណាគួរដើរចេញ",
+      "a glowing golden path opens at the edge of the stage and leads off into soft warm clouds"],
+    ["Not every argument needs a winner, and not every accusation needs an answer.",
+      "មិនមែនគ្រប់ការឈ្លោះប្រកែក ត្រូវតែមានអ្នកឈ្នះនោះទេ ហើយមិនមែនគ្រប់ការចោទប្រកាន់ ត្រូវការការដោះសារនោះដែរ",
+      "two figures of golden light face each other in a tense standoff, then one lowers its hands and the sparks between them fade"],
+    ["Some people will never understand your heart, however carefully you explain.",
+      "មនុស្សខ្លះ… ទោះអ្នកពន្យល់ប្រុងប្រយ័ត្នយ៉ាងណាក៏ដោយ ក៏គេនៅតែមិនយល់ពីចិត្តអ្នកដដែល",
+      "a figure of golden light offers a glowing heart, but the other figure turns its back, arms crossed, and the heart's light flickers"],
+    ["Sometimes saying more only adds wood to the fire.",
+      "ពេលខ្លះ ការនិយាយតទៅទៀត… គ្រាន់តែជាការបន្ថែមអុសចូលក្នុងភ្លើងប៉ុណ្ណោះ",
+      "a small golden fire burns on the stage, and every word that floats toward it as a spark makes the flames leap higher"],
+    ["So learn to tell the difference between solving a problem and the same fight again and again.",
+      "ដូច្នេះ ចូររៀនបែងចែកឲ្យដាច់… រវាងការដោះស្រាយបញ្ហា និងការឈ្លោះគ្នាដដែលៗ",
+      "the golden path splits in two: one way leads to a bright open door of light, the other loops round and round in a circle"],
+    ["Walking away from a pointless fight is not giving up. It is choosing where your energy belongs.",
+      "ការដើរចេញពីការឈ្លោះដែលគ្មានន័យ មិនមែនជាការចុះចាញ់ទេ… វាជាការជ្រើសរើសថា ថាមពលរបស់អ្នក សមនឹងទៅកន្លែងណា",
+      "the presenter walks calmly toward the camera along the bright golden path as the fire behind her goes out"],
+  ] },
+  { no: "08", en: "Stop Crossing Oceans", km: "ឈប់ឆ្លងមហាសមុទ្រ", emo: "🌊", lines: [
+    ["Stop crossing oceans for people who won't even step over a puddle for you.",
+      "ឈប់ឆ្លងមហាសមុទ្រ… ដើម្បីមនុស្សដែលមិនព្រមសូម្បីតែឆ្លងថ្លុកទឹកតូចមួយ ដើម្បីអ្នក",
+      "beside the stage, a tiny figure of golden light rows a little boat across a huge golden-lit sea toward a figure who stands still beside a small puddle"],
+    ["Love is not a war that only one person fights.",
+      "សេចក្តីស្រឡាញ់… មិនមែនជាសង្គ្រាម ដែលមានតែម្នាក់ឯងតស៊ូនោះទេ",
+      "one figure of golden light pulls hard on one end of a glowing rope while the other end lies loose on the stage"],
+    ["You shouldn't be the only one who reaches out first, says sorry first, and carries everything alone.",
+      "អ្នកមិនគួរជាមនុស្សតែម្នាក់ ដែលតែងតែទាក់ទងមុន… សុំទោសមុន… ហើយទ្រទ្រង់អ្វីៗទាំងអស់តែម្នាក់ឯងនោះទេ",
+      "a single figure of golden light carries a heavy glowing chest on its back up the golden steps, alone and slow"],
+    ["If they truly value you, they will meet you halfway.",
+      "បើគេឲ្យតម្លៃអ្នកពិតប្រាកដ… គេនឹងដើរមកជួបអ្នក នៅពាក់កណ្តាលផ្លូវ",
+      "two figures of golden light walk toward each other from both ends of a glowing golden bridge and meet in the middle, smiling"],
+    ["Stop wearing yourself out to keep someone who barely tries to stay.",
+      "ឈប់ធ្វើឲ្យខ្លួនឯងហត់នឿយ… ដើម្បីរក្សាមនុស្សម្នាក់ ដែលស្ទើរតែមិនព្យាយាមនៅជាមួយអ្នក",
+      "a tired figure of golden light holds tight to the hand of another figure that keeps drifting away like smoke, then gently lets go and breathes"],
+    ["However deeply you love them, you can't build a relationship on your own.",
+      "ព្រោះទោះអ្នកស្រឡាញ់គេជ្រៅប៉ុនណាក៏ដោយ… អ្នកមិនអាចកសាងទំនាក់ទំនងមួយ តែម្នាក់ឯងបានទេ",
+      "half of a golden bridge glows over the water and ends in the air, waiting for the other half"],
+  ] },
+  { no: "09", en: "Choose Your Circle Wisely", km: "ជ្រើសរើសរង្វង់មិត្តឲ្យល្អ", emo: "⭕", lines: [
+    ["Choose your circle of friends carefully.",
+      "ចូរជ្រើសរើសរង្វង់មិត្តភក្តិ… ឲ្យបានប្រុងប្រយ័ត្ន",
+      "a glowing golden circle of light forms on the stage floor around her"],
+    ["Because the people closest to you are shaping the way you think.",
+      "ព្រោះមនុស្សដែលនៅជិតអ្នកជាងគេ… កំពុងតែកំណត់របៀបគិតរបស់អ្នក",
+      "figures of golden light stand close around a glowing head-shaped light, and their colors slowly flow into it"],
+    ["People without goals will eat up your precious time.",
+      "មនុស្សដែលគ្មានគោលដៅ… នឹងស៊ីពេលវេលាដ៏មានតម្លៃរបស់អ្នក",
+      "a large golden hourglass floats on the stage, and idle figures of light lounge beside it as the golden sand pours away fast"],
+    ["People without dreams can keep your growth stuck in one place.",
+      "មនុស្សដែលគ្មានក្តីប្រាថ្នា… អាចទាញការរីកចម្រើនរបស់អ្នក ឲ្យនៅមួយកន្លែង",
+      "a young golden lotus tries to grow tall, but glowing chains held by sleepy figures of light keep it low to the ground"],
+    ["And people full of doubt will pass their fear on to you.",
+      "ហើយមនុស្សដែលពោរពេញដោយការសង្ស័យ… នឹងចម្លងការភ័យខ្លាចនោះមកអ្នក",
+      "a grey mist spreads from a worried figure of light and slowly dims the golden glow of the figure beside it"],
+    ["Who you walk with decides where you arrive. Stay near those who push you forward.",
+      "អ្នកដែលអ្នកដើរជាមួយ នឹងកំណត់ទីដែលអ្នកទៅដល់ ចូរនៅជិតអ្នកដែលជំរុញអ្នកទៅមុខ… មិនមែនអ្នកដែលទាញអ្នកថយក្រោយនោះទេ",
+      "bright figures of golden light walk together up glowing golden steps toward a shining temple, lifting one another"],
+  ] },
+  { no: "10", en: "Why Toxic People Play the Victim", km: "ហេតុអ្វីមនុស្សពុល ធ្វើខ្លួនជាជនរងគ្រោះ", emo: "🎭", lines: [
+    ["Why do toxic people always play the victim?",
+      "ហេតុអ្វីបានជាមនុស្សពុល… តែងតែធ្វើខ្លួនជាជនរងគ្រោះ?",
+      "a golden theatre mask floats in front of her, smiling on one side and crying on the other, turning slowly"],
+    ["Here is what is happening in their mind.",
+      "នេះគឺជាអ្វី ដែលកំពុងកើតឡើងក្នុងគំនិតរបស់គេ",
+      "a glowing outline of a head appears in golden light, and tiny gears and swirling threads of light turn inside it"],
+    ["Some people rewrite the story to protect their image, instead of admitting what they did.",
+      "មនុស្សខ្លះ សរសេររឿងរ៉ាវឡើងវិញ… ដើម្បីការពាររូបភាពខ្លួនឯង ជាជាងហ៊ានទទួលស្គាល់ អ្វីដែលខ្លួនបានធ្វើ",
+      "a golden quill writes glowing words on a floating scroll, then erases them and writes them again differently"],
+    ["They only talk about how they were hurt, never about how they hurt others.",
+      "គេនិយាយតែពីរបៀបដែលគេឈឺចាប់… មិនដែលនិយាយពីរបៀបដែលគេធ្វើឲ្យអ្នកដទៃឈឺចាប់ឡើយ",
+      "a figure of golden light holds up its own small scratch to a crowd, while behind it another figure sits alone with a cracked, dimmed glow"],
+    ["That way, others feel guilty and forget the damage that they caused.",
+      "ធ្វើបែបនេះ ទើបអ្នកដទៃមានអារម្មណ៍ថាខ្លួនខុស… ហើយភ្លេចបាត់ ការខូចខាតដែលគេជាអ្នកបង្កឡើង",
+      "golden mist slowly covers a broken golden vase on the stage until it can no longer be seen, while the mask smiles"],
+  ] },
+  { no: "11", en: "Why People Disappear Instead of Apologizing", km: "ហេតុអ្វីគេបាត់ខ្លួន ជំនួសឲ្យការសុំទោស", emo: "🤐", lines: [
+    ["Psychology says that when someone knows they wronged you, they start to avoid you.",
+      "ចិត្តវិទ្យាបានប្រាប់ថា… ពេលមនុស្សម្នាក់ដឹងថា ខ្លួនបានធ្វើខុសចំពោះអ្នក គេនឹងចាប់ផ្តើមគេចពីអ្នក",
+      "a figure of golden light turns away and steps back into the shadows at the edge of the stage, glancing back once"],
+    ["That is the voice of a conscience that knows it was wrong.",
+      "នោះហើយ គឺជាសំឡេងនៃមនសិការ ដែលដឹងខ្លួនថាខុស",
+      "a small, soft light pulses inside the chest of the retreating figure like a heartbeat that won't go quiet"],
+    ["They are not mature enough to admit the mistake and say the word sorry.",
+      "គេមិនទាន់ចាស់ទុំគ្រប់គ្រាន់… ដើម្បីទទួលស្គាល់កំហុស ហើយនិយាយពាក្យថា សុំទោស",
+      "the figure opens its mouth to speak, but only a faint golden spark comes out and fades before it reaches anyone"],
+    ["So instead of taking responsibility, they choose to quietly vanish from your life.",
+      "ដូច្នេះ ជំនួសឲ្យការទទួលខុសត្រូវ… គេជ្រើសរើសបាត់ខ្លួនពីជីវិតអ្នក ដោយស្ងៀមស្ងាត់",
+      "the figure of golden light dissolves into drifting gold dust that floats away over the stage"],
+    ["If these words touch your heart today, stay with us for more life stories.",
+      "បើពាក្យទាំងនេះ ចូលដល់ចិត្តអ្នកនៅថ្ងៃនេះ… សូមនៅជាមួយយើង ដើម្បីរឿងរ៉ាវជីវិតបន្តទៀត",
+      "she places a hand over her heart and smiles warmly as golden petals drift down around her"],
+  ] },
+  { no: "12", en: "The Truth About Overthinkers", km: "ការពិតអំពីមនុស្សគិតច្រើន", emo: "💭", lines: [
+    ["The hardest part of being an overthinker...",
+      "ផ្នែកដែលពិបាកជាងគេ… នៃការជាមនុស្សគិតច្រើន",
+      "dozens of small glowing thought bubbles swirl slowly around her head"],
+    ["is when you get attached to someone, your feelings start to move with theirs.",
+      "គឺពេលអ្នកជាប់ចិត្តនឹងនរណាម្នាក់… អារម្មណ៍របស់អ្នក ក៏ចាប់ផ្តើមប្រែប្រួលតាមគេ",
+      "two figures of golden light are joined by a fine golden thread; when one sways, the other sways with it"],
+    ["You notice every change, every tone of voice, every silence.",
+      "អ្នកចាប់អារម្មណ៍គ្រប់ការប្រែប្រួល… គ្រប់សំនៀងសំឡេង… គ្រប់ភាពស្ងៀមស្ងាត់",
+      "a figure of golden light watches glowing sound waves in the air, then the waves suddenly go flat and still"],
+    ["It isn't just overthinking. It is the fear of losing the person who matters most.",
+      "វាមិនមែនគ្រាន់តែជាការគិតច្រើននោះទេ… វាជាការភ័យខ្លាច ការភ័យខ្លាចថា នឹងបាត់បង់មនុស្សដែលសំខាន់ជាងគេ",
+      "a figure of golden light holds a tiny glowing lantern close to its chest, shielding it from a soft breeze"],
+    ["And no one is more tired of it than you are.",
+      "ហើយគ្មាននរណាម្នាក់ហត់នឿយនឹងរឿងនេះ… ជាងខ្លួនអ្នកផ្ទាល់នោះទេ",
+      "a figure of golden light sits on the golden steps, head resting in its hands, its glow dim and tired"],
+    ["But what others don't know is that overthinkers never love halfway.",
+      "តែអ្វីដែលគេមិនដឹងនោះគឺ… មនុស្សគិតច្រើន មិនដែលស្រឡាញ់ត្រឹមពាក់កណ្តាលនោះទេ",
+      "a heart of light fills slowly to the top with warm liquid gold until it shines completely"],
+    ["They love with their whole heart, care with their whole heart, and feel everything.",
+      "គេស្រឡាញ់អស់ពីចិត្ត ខ្វល់អស់ពីចិត្ត ហើយមានអារម្មណ៍គ្រប់យ៉ាង",
+      "the figure of golden light opens its arms and its whole body glows brightly, golden petals swirling around it"],
+    ["They aren't too much. They just want to feel safe.",
+      "គេមិនមែនជាមនុស្សហួសហេតុនោះទេ… គេគ្រាន់តែចង់មានអារម្មណ៍ថា មានសុវត្ថិភាពប៉ុណ្ណោះ",
+      "she smiles gently and holds out her hands, and a soft golden dome of light forms around them like a safe shelter"],
+  ] },
+  { no: "13", en: "Why You Get Up to Turn Off One Last Light", km: "ហេតុអ្វីក្រោកបិទភ្លើងមួយចុងក្រោយ", emo: "💡", lines: [
+    ["Have you ever gone to bed, then got up again because one more light was still on?",
+      "តើអ្នកធ្លាប់ទេ… ចូលគេងរួចហើយ ស្រាប់តែក្រោកឡើងវិញ ព្រោះនៅមានភ្លើងមួយទៀត មិនទាន់បិទ?",
+      "behind her on the golden stage, one small golden lamp is still glowing among dark ones"],
+    ["You check the kitchen, the hallway, switch off one more lamp, and only then go to sleep.",
+      "អ្នកដើរទៅពិនិត្យផ្ទះបាយ… ដើរមើលច្រករបៀង… បិទចង្កៀងនៅបន្ទប់មួយទៀត ទើបព្រមចូលគេង",
+      "a sleepy figure of golden light carries a small candle past golden doorways, looking in each one, and blows out a lamp"],
+    ["It looks like simple caution, but it is more than that.",
+      "មើលទៅ ដូចជាគ្រាន់តែជាការប្រុងប្រយ័ត្នធម្មតា… តែតាមពិត វាមិនមែនតែប៉ុណ្ណឹងទេ",
+      "close-up of a hand of golden light resting on an ornate golden lamp switch, pausing thoughtfully"],
+    ["One light still on makes the day feel unfinished.",
+      "ភ្លើងមួយដែលនៅភ្លឺ… ធ្វើឲ្យថ្ងៃនោះ ហាក់ដូចជាមិនទាន់បញ្ចប់",
+      "a golden sun-disc hangs low in the sky but won't set while one golden lamp keeps glowing on the stage"],
+    ["Your brain treats it as something still running, so your body won't rest.",
+      "ខួរក្បាលរបស់អ្នក ចាត់ទុកវាជាអ្វីមួយ ដែលនៅដំណើរការ… ដូច្នេះ រាងកាយក៏មិនព្រមសម្រាក",
+      "a glowing outline of a head with tiny golden gears still turning inside it, beside a figure of light lying awake"],
+    ["It was never about the light. Turning it off is how you close the day.",
+      "វាមិនដែលជារឿងភ្លើងនោះទេ… ការបិទវា គឺជាវិធីបិទថ្ងៃមួយ",
+      "the last golden lamp goes out softly, and the gears inside the glowing head slow down and stop"],
+    ["It is your heart asking for rest.",
+      "ជាចិត្តរបស់អ្នក ដែលកំពុងសុំឲ្យបានសម្រាក",
+      "she smiles softly, palms together, as warm golden light settles around her like a quiet evening"],
+  ] },
+  { no: "14", en: "When They Hurt You Then Play the Victim", km: "ពេលគេធ្វើឲ្យឈឺ រួចធ្វើខ្លួនជាជនរងគ្រោះ", emo: "💔", lines: [
+    ["Why do some people hurt you, then act as if they are the one who was wounded?",
+      "ហេតុអ្វីបានជាមនុស្សខ្លះ ធ្វើឲ្យអ្នកឈឺចាប់… រួចបែរជាធ្វើខ្លួន ដូចជាគេជាអ្នករងរបួសទៅវិញ?",
+      "a golden mask floats before her, turning from an angry face to a crying face"],
+    ["This is the psychology behind it.",
+      "នេះគឺជាចិត្តវិទ្យា ដែលនៅពីក្រោយរឿងនេះ",
+      "a glowing outline of a head appears, and threads of golden light tangle and untangle inside it"],
+    ["Some people push the blame onto others so they never have to take responsibility.",
+      "មនុស្សខ្លះ ច្រានកំហុសទៅលើអ្នកដទៃ… ដើម្បីកុំឲ្យខ្លួនត្រូវទទួលខុសត្រូវ",
+      "a figure of golden light pushes a heavy glowing stone across the stage onto another figure's path"],
+    ["Instead of owning what they did, they point at how you reacted.",
+      "ជំនួសឲ្យការសារភាពពីអ្វីដែលខ្លួនបានធ្វើ… គេបែរជាចង្អុលមកលើរបៀបដែលអ្នកតបវិញ",
+      "a figure of golden light points sharply at another figure, while a broken golden cup lies at its own feet"],
+    ["The story gets turned upside down: you become the problem, and the real cause is hidden.",
+      "រឿងរ៉ាវក៏ត្រឡប់ចុះឡើង… អ្នកក្លាយជាមនុស្សមានបញ្ហា ខណៈមូលហេតុពិត ត្រូវបានលាក់បាំង",
+      "the whole golden scene slowly flips upside down like a reflection in water, and a dark seed sinks out of sight"],
+    ["Remember: your reaction can never erase what they did.",
+      "កុំភ្លេច… ប្រតិកម្មរបស់អ្នក មិនអាចលុបបំបាត់ អ្វីដែលគេបានធ្វើនោះទេ",
+      "she speaks calmly and firmly, as the golden scene turns the right way up again and the light clears"],
+  ] },
+  { no: "15", en: "Before They Were Mom and Dad", km: "មុនពេលគាត់ក្លាយជាប៉ា និងម៉ាក់", emo: "👨‍👩‍👧", lines: [
+    ["Before they became our parents, they were young people too.",
+      "មុនពេលគាត់ក្លាយជាឪពុកម្តាយរបស់យើង… គាត់ក៏ធ្លាប់ជាមនុស្សវ័យក្មេងម្នាក់ដែរ",
+      "two young figures of golden light laugh together on the golden stage, their glow bright and youthful"],
+    ["with dreams, with fears, and with plans for their own lives.",
+      "ដែលមានក្តីស្រមៃ មានការភ័យខ្លាច និងមានផែនការជីវិតរបស់ខ្លួន",
+      "glowing dream-stars float above the two young figures of light as they look up at the warm golden sky"],
+    ["They made mistakes, had their hearts broken, and fought through things we may never know.",
+      "គាត់ធ្លាប់ធ្វើខុស ធ្លាប់ខូចចិត្ត… ហើយធ្លាប់តស៊ូនឹងរឿងជាច្រើន ដែលយើងប្រហែលជាមិនដែលដឹង",
+      "a figure of golden light walks into a strong wind of gold dust, stumbles, then keeps walking forward"],
+    ["Sometimes we forget they are people too, because we only know them as Mom and Dad.",
+      "ពេលខ្លះ យើងភ្លេចថា គាត់ក៏ជាមនុស្សម្នាក់ដែរ… ព្រោះយើងស្គាល់គាត់ ត្រឹមតែជាប៉ា និងម៉ាក់ប៉ុណ្ណោះ",
+      "two older figures of golden light hold a small child of light between them, smiling gently"],
+    ["But behind those familiar faces is a whole life waiting to be told.",
+      "តែនៅពីក្រោយមុខមាត់ដ៏ធ្លាប់ស្គាល់ទាំងនោះ… គឺជាជីវិតមួយពេញលេញ ដែលកំពុងរង់ចាំការនិទានប្រាប់",
+      "an old golden book opens on the stage and glowing pictures of a young couple rise from its pages"],
+    ["Sit with them while you still can, and ask them about their past.",
+      "ចូរអង្គុយជាមួយគាត់ ពេលដែលអ្នកនៅមានឱកាស… ហើយសួរគាត់ពីអតីតកាល",
+      "a figure of golden light sits beside two older figures of light on the golden steps, listening closely as they talk"],
+    ["You might discover a side of them you never knew was there.",
+      "អ្នកប្រហែលជានឹងបានស្គាល់ផ្នែកមួយរបស់គាត់… ដែលអ្នកមិនដែលដឹងថាមានពីមុនមក",
+      "she smiles warmly with tears of joy in her eyes, golden petals drifting down around her"],
+  ] },
+];
 const MUSIC = "Gentle magical background music with soft chimes and a light Asian flute. No other voices: the animals do not speak.";
 // the channel's presenter: the only one who speaks. She is on camera in the first scene (the hook) and is the
 // off-screen narrator in every other scene.
@@ -1057,7 +1272,7 @@ function buildPack(iso, F, forSign, data = null, P = null, edits = null) {
     ["The magical moment", `The ${dl} ${POSE[day]}. ${DV(26, LAND, 1)}`,
       `Born in the Year of the ${day}? Today is your day to shine. Stay ${S9.mood}.`, `អ្នកកើតឆ្នាំ${dayKm} ថ្ងៃនេះជាថ្ងៃរបស់អ្នក! ចូររក្សាចិត្តល្អ និងធ្វើអ្វីៗដោយស្ងប់។`],
     ["Lucky color and lucky time", `${col180.scene} Nearby, ${tim180.short}. Warm ${cen} and gold light.`,
-      `Your lucky color today is ${dd.lucky.color.en}, and your best time is ${sayTime(dd.lucky.time)}.`, `ពណ៌សំណាងថ្ងៃនេះគឺពណ៌${dd.lucky.color.km} ហើយពេលល្អបំផុតគឺ${sayTimeKm(dd.lucky.time)}។`],
+      `Your lucky color today is ${dd.lucky.color.en}, and your best time is ${sayTime(dd.lucky.time)}.`, `ពណ៌សំណាងថ្ងៃនេះគឺពណ៌${dd.lucky.color.km} ហើយពេលល្អជាងគេគឺ${sayTimeKm(dd.lucky.time)}។`],
     ["Lucky direction", `${dir180.scene} Camera follows behind it.`, "", ""],
     ["Lucky numbers", `A huge glowing golden wheel rises out of the lotus pond in front of the temple and spins with beams of golden light, then slows to a gentle shining turn. The ${dl} watches it happily from its lotus pedestal, its golden details sparkling. Open space in the middle and lower part of the frame for number captions. Slow push-in.`, "", ""],
     ["Make a wish", `${DV(27, WISH_OBJ(dl))} Peaceful, warm and magical mood. Slow camera move following the light.`, "", ""],
@@ -1076,7 +1291,7 @@ function buildPack(iso, F, forSign, data = null, P = null, edits = null) {
     [`Born in the Year of the ${day}? Your luck is strong today. Stay ${S9.mood}. Say yes to good chances, and share your happiness with the people around you.`,
       `សម្រាប់អ្នកកើតឆ្នាំ${dayKm} ថ្ងៃនេះ សំណាងរបស់អ្នកល្អខ្លាំងណាស់។ សូមរក្សាចិត្តឲ្យស្ងប់ ទទួលយកឱកាសល្អៗ ហើយចែករំលែកភាពរីករាយ ដល់មនុស្សជុំវិញខ្លួន។`],
     [`Your lucky color today is ${cen}. Wear it, or carry something ${cen} with you. Your best time is ${sayTime(dd.lucky.time)}. It is a good time for important plans.`,
-      `ពណ៌សំណាងរបស់អ្នកថ្ងៃនេះ គឺពណ៌${ckm}។ សូមស្លៀកពាក់ពណ៌${ckm} ឬយករបស់ពណ៌${ckm}មួយ ជាប់ខ្លួន។ ពេលល្អបំផុតរបស់អ្នក គឺ${sayTimeKm(dd.lucky.time)}។ ជាពេលល្អ សម្រាប់ធ្វើរឿងសំខាន់ៗ។`],
+      `ពណ៌សំណាងរបស់អ្នកថ្ងៃនេះ គឺពណ៌${ckm}។ សូមស្លៀកពាក់ពណ៌${ckm} ឬយករបស់ពណ៌${ckm}មួយ ជាប់ខ្លួន។ ពេលល្អជាងគេរបស់អ្នក គឺ${sayTimeKm(dd.lucky.time)}។ ជាពេលល្អ សម្រាប់ធ្វើរឿងសំខាន់ៗ។`],
     [`Your lucky direction today is the ${dd.lucky.direction.en.toLowerCase()}. When you start something new, face the ${dd.lucky.direction.en.toLowerCase()}, and walk forward with a calm and happy heart.`,
       `ទិសសំណាងរបស់អ្នកថ្ងៃនេះ គឺទិស${dd.lucky.direction.km}។ ពេលចាប់ផ្ដើមធ្វើអ្វីថ្មី សូមបែរមុខទៅទិស${dd.lucky.direction.km} ហើយបោះជំហានទៅមុខ ដោយចិត្តស្ងប់ និងរីករាយ។`],
     [`For lucky numbers: ${n0.d1}, ${n0.d2}, and ${n0.d3}. Comment your lucky number below, and let's say it again: ${n0.d1}, ${n0.d2}, ${n0.d3}!`,
@@ -1168,7 +1383,7 @@ function buildPack(iso, F, forSign, data = null, P = null, edits = null) {
       `ពណ៌សំណាងរបស់អ្នកថ្ងៃនេះ គឺពណ៌${ckm}។ សូមស្លៀកពាក់ពណ៌${ckm} ឬយករបស់ពណ៌${ckm}មួយ ជាប់ខ្លួន ដើម្បីរក្សាសំណាងល្អ ឲ្យនៅជិតអ្នក។`],
     time: ["Best time", `${tim180.scene} Stars and lanterns move gently in the sky. Calm, magical mood. Slow push-in.`,
       `Your best time today is ${sayTime(dd.lucky.time)}. It is a good time for important plans, meetings, or a fresh start.`,
-      `ពេលល្អបំផុតរបស់អ្នកថ្ងៃនេះ គឺ${sayTimeKm(dd.lucky.time)}។ ជាពេលល្អ សម្រាប់ផែនការសំខាន់ៗ ការជួបជុំ ឬការចាប់ផ្ដើមថ្មី។`],
+      `ពេលល្អជាងគេរបស់អ្នកថ្ងៃនេះ គឺ${sayTimeKm(dd.lucky.time)}។ ជាពេលល្អ សម្រាប់ផែនការសំខាន់ៗ ការជួបជុំ ឬការចាប់ផ្ដើមថ្មី។`],
     direction: [nine[5][0], nine[5][1], ...vo90[5]],
     numbers: [nine[6][0], nine[6][1], ...vo90[6]],
     luckydays: ["Lucky days of the week", `${DV(33, SEVEN_OBJ(dl))} Slow pan along the row.`,
@@ -1226,9 +1441,9 @@ function buildPack(iso, F, forSign, data = null, P = null, edits = null) {
         ["Even a small touch counts.", "របស់តូចមួយ ក៏បានដែរ។"]]))],
     timedir60: ["Best time and lucky direction", `${dir60.scene} Nearby, ${tim60.short}. ${DV(37, CAM, 3)} ${alive(day)} ${lockAnimal(day)}`,
       ...fuller(V(2, 8, [
-        [`Your best time is ${sayTime(dd.lucky.time)}, and your lucky direction is the ${dir}.`, `ពេលល្អបំផុតគឺ${sayTimeKm(dd.lucky.time)} ហើយទិសសំណាង គឺទិស${dirKm}។`],
-        [`Lucky direction: the ${dir}. Best time: ${sayTime(dd.lucky.time)}.`, `ទិសសំណាង៖ ទិស${dirKm}។ ពេលល្អបំផុត៖ ${sayTimeKm(dd.lucky.time)}។`]]), rot(5, [
-        ["Plan your most important task for that time.", "សូមធ្វើការងារសំខាន់បំផុតរបស់អ្នក ក្នុងពេលនោះ។"],
+        [`Your best time is ${sayTime(dd.lucky.time)}, and your lucky direction is the ${dir}.`, `ពេលល្អជាងគេគឺ${sayTimeKm(dd.lucky.time)} ហើយទិសសំណាង គឺទិស${dirKm}។`],
+        [`Lucky direction: the ${dir}. Best time: ${sayTime(dd.lucky.time)}.`, `ទិសសំណាង៖ ទិស${dirKm}។ ពេលល្អជាងគេ៖ ${sayTimeKm(dd.lucky.time)}។`]]), rot(5, [
+        ["Plan your most important task for that time.", "សូមធ្វើការងារសំខាន់ជាងគេរបស់អ្នក ក្នុងពេលនោះ។"],
         ["Face that way when you make a wish.", "សូមបែរមុខទៅទិសនោះ ពេលអធិដ្ឋាន។"],
         ["Use that time for calls and big decisions.", "សូមប្រើពេលនោះ សម្រាប់ការទូរស័ព្ទ និងការសម្រេចចិត្តធំៗ។"]]).concat([
         ["Plan around it.", "សូមរៀបចំផែនការតាមនោះ។"]]))],
@@ -1266,7 +1481,7 @@ function buildPack(iso, F, forSign, data = null, P = null, edits = null) {
     return [
       [`${a} – ${sg.label.en}`, `${cap(LOOK[a])} ${DV(42, PLACE, si)}, ${LOOKTIER[t]}. ${cap(DV(43, COLOR_OBJ(al, L.color.en), si).around)}. Slow push-in; it is the saved Flow character ${FLOW_NAME(a)}.`,
         `Year of the ${a}. Today is ${DAYPH[t][0]} for you. Your lucky color is ${L.color.en}, and your best time is ${sayTime(L.time)}.`,
-        `ឆ្នាំ${sg.nameKm}។ ថ្ងៃនេះ ជា${DAYPH[t][1]} សម្រាប់អ្នក។ ពណ៌សំណាងរបស់អ្នក គឺពណ៌${L.color.km} ហើយពេលល្អបំផុត គឺ${sayTimeKm(L.time)}។`],
+        `ឆ្នាំ${sg.nameKm}។ ថ្ងៃនេះ ជា${DAYPH[t][1]} សម្រាប់អ្នក។ ពណ៌សំណាងរបស់អ្នក គឺពណ៌${L.color.km} ហើយពេលល្អជាងគេ គឺ${sayTimeKm(L.time)}។`],
       [`${a} – horoscope`, `${meaning(a, topicOf(hp[0], si), hp[0], t === "caution")} Camera follows them smoothly.`, ...hp],
     ];
   });
@@ -1452,10 +1667,10 @@ function buildPack(iso, F, forSign, data = null, P = null, edits = null) {
       "វីរបុរសតូចបានរៀនថា ការព្រួយបារម្ភរបស់វា តូចទេ តែចិត្តល្អរបស់វា ធំណាស់។ តុល្យភាព និងភាពក្លាហាន តែងជួយឲ្យយើងរីកចម្រើន។"),
     SS("The stone door", `A great carved stone door deep in the ancient temple, decorated with lotus flowers, a row of small golden bells and carved stairs. Light beams fall through the ruins. The ${dl} and ${hn} look up at it in awe. Slow upward tilt.`,
       "At last, they reached a great stone door in the temple. Carved above it were bells, stairs, and a riddle about lucky numbers.",
-      "ទីបំផុត ពួកគេមកដល់ទ្វារថ្មដ៏ធំមួយ នៅក្នុងប្រាសាទ។ នៅខាងលើទ្វារ មានរូបចម្លាក់កណ្ដឹង ជណ្ដើរ និងប្រស្នាអំពីលេខសំណាង។"),
+      "នៅទីចុង ពួកគេមកដល់ទ្វារថ្មដ៏ធំមួយ នៅក្នុងប្រាសាទ។ នៅខាងលើទ្វារ មានរូបចម្លាក់កណ្ដឹង ជណ្ដើរ និងប្រស្នាអំពីលេខសំណាង។"),
     SS("Waiting for the best time", `A circle of golden light like a sundial glows on the temple stone, and its shadow turns slowly while the ${dl} sits patiently beside ${hn}. Time-lapse of light and shadow moving. Calm mood.`,
       `"The door opens only at your best time," said ${hn}. For the ${day} today, that is ${sayTime(dd.lucky.time)}. They waited patiently.`,
-      `${hk}និយាយថា "ទ្វារនេះ បើកតែនៅពេលល្អបំផុតរបស់អ្នកប៉ុណ្ណោះ។" សម្រាប់${kA}ថ្ងៃនេះ គឺ${sayTimeKm(dd.lucky.time)}។ ពួកគេរង់ចាំដោយអត់ធ្មត់។`),
+      `${hk}និយាយថា "ទ្វារនេះ បើកតែនៅពេលល្អជាងគេរបស់អ្នកប៉ុណ្ណោះ។" សម្រាប់${kA}ថ្ងៃនេះ គឺ${sayTimeKm(dd.lucky.time)}។ ពួកគេរង់ចាំដោយអត់ធ្មត់។`),
     SS("Ringing the bells", `The ${dl} rings a row of small golden bells one by one. Each bell sends out a ripple of golden light, and the carvings on the stone door begin to glow. Close-up on the bells, then the door.`,
       `When the time came, the ${dl} rang the golden bells ${d1 === "1" ? "once" : `${d1} times`}, its first lucky number. Ding! The door began to shine.`,
       `ពេលដល់ម៉ោង ${kA}វាយកណ្ដឹងមាស ចំនួន ${d1} ដង ដែលជាលេខសំណាងទីមួយរបស់វា។ ទីង! ទ្វារចាប់ផ្ដើមភ្លឺ។`),
@@ -1596,7 +1811,7 @@ Tip: thick bold font, yellow or white with a dark outline, short enough to read 
   const POSTS = {
     "60s": [
       ["Title – English", `${EMO[day]} ${day} Day – Today's Luckiest Sign! | ${D}`],
-      ["Title – Khmer", `${EMO[day]} ថ្ងៃឆ្នាំ${dayKm} – ឆ្នាំដែលសំណាងបំផុតថ្ងៃនេះ! | ${D}`],
+      ["Title – Khmer", `${EMO[day]} ថ្ងៃឆ្នាំ${dayKm} – ឆ្នាំដែលសំណាងជាងគេថ្ងៃនេះ! | ${D}`],
       ["Caption – English (Facebook, TikTok)", `${S9.en} ${EMO[day]}🌕\n\nToday, ${D}, is a ${dd.label.en} for the ${day}.\n${factsEn.filter(noNums).map((x) => `✨ ${x}`).join("\n")}\n\nBorn in the Year of the ${day}? Comment ${EMO[day]} below! 👇\nAll 12 signs: https://mybirthsign.com (TikTok: link in bio)\n${DISC_EN}\n\n${tagsEnFb} #fyp #Reels`],
       ["Caption – Khmer (Facebook, TikTok)", `${S9.km} ${EMO[day]}🌕\n\nថ្ងៃនេះ ${D} ជា${dd.label.km} សម្រាប់ឆ្នាំ${dayKm}។\n${factsKm.filter(noNums).map((x) => `✨ ${x}`).join("\n")}\n\nអ្នកកើតឆ្នាំ${dayKm}មែនទេ? Comment ${EMO[day]} ប្រាប់ផង! 👇\nមើលរាសីទាំង 12៖ https://mybirthsign.com/km/ (TikTok៖ Link នៅក្នុង bio)\n${disclaimer}\n\n${tags} #fyp #Reels`],
     ],
@@ -1775,7 +1990,7 @@ Tip: thick bold font, yellow or white with a dark outline, short enough to read 
       add(Gp, [`${f} – the magical moment`, wide(f, `The ${fl} ${POSE[f]}. ${meaning(f, topicOf(gh[0], i), gh[0])}`), ...gh]);
       add(Gp, [`${f} – lucky color and time`, wide(f, `${DV(21, COLOR_OBJ(fl, FL.color.en), 2 + 3 * i).scene} Nearby, ${DV(22, TIME_OBJ(fl), 2 + 3 * i).short}. Warm ${FL.color.en} and gold light. Slow orbit.`),
         `Your lucky color is ${FL.color.en}, and your best time is ${sayTime(FL.time)}.`,
-        `ពណ៌សំណាងគឺពណ៌${FL.color.km} ហើយពេលល្អបំផុតគឺ${sayTimeKm(FL.time)}។`]);
+        `ពណ៌សំណាងគឺពណ៌${FL.color.km} ហើយពេលល្អជាងគេគឺ${sayTimeKm(FL.time)}។`]);
       add(Gp, [`${f} – direction and numbers`, wide(f, `${DV(23, DIR_OBJ(fl, FL.direction.en.toLowerCase()), 2 + 3 * i).scene} Three small golden orbs of light float in the air nearby. Open space in the lower part of the frame for number captions. Camera follows behind it.`),
         `Your lucky direction is the ${FL.direction.en.toLowerCase()}.${nf ? ` Lucky numbers: ${nf.d1}, ${nf.d2}, and ${nf.d3}.` : ""}`,
         `ទិសសំណាងគឺទិស${FL.direction.km}។${nf ? ` លេខសំណាង៖ ${nf.d1} ${nf.d2} និង ${nf.d3}។` : ""}`]);
@@ -1822,6 +2037,30 @@ Tip: thick bold font, yellow or white with a dark outline, short enough to read 
       ["Description – Khmer", `ជោគជតារាសីចិនពេញលេញ សម្រាប់${longDateKm}៖ ឆ្នាំ${dayKm}ថ្ងៃល្អខ្លាំង ${kmList(fr.map((a) => `ឆ្នាំ${km(a)}`))}ថ្ងៃល្អ ហើយឆ្នាំ${ck}គួរធ្វើអ្វីៗយឺតៗ។ ពណ៌ ពេល និងទិសសំណាង សម្រាប់រាសីទាំង 12។\n\nជំពូក៖\n${ytChapters.map(([tm, n]) => `${tm} ${partKm(n)}`).join("\n")}\n\nសម្រាប់ឆ្នាំ${dayKm}ថ្ងៃនេះ៖\n${factsKm.join("\n")}\n\nតើអ្នកកើតឆ្នាំអ្វី? សូមប្រាប់ក្នុងមតិយោបល់ ហើយ subscribe ដើម្បីទទួលជោគជតារៀងរាល់ថ្ងៃ។\n${disclaimerNums}\nមើលរាសីរបស់អ្នក៖ https://mybirthsign.com/km/\n\n${disclaimer}\n\n${tags}`],
     ];
   }
+  // ---- life-lesson video (the owner's scripts 06–15, 1 Dec 2026): one script a day, in turn, so the channel gets a
+  // fresh kind of video next to the daily fortune. One line = one 10-second scene. Chanda is on camera in the first and
+  // the last scene; in between she narrates off screen over a living parable on the golden stage, where the other people
+  // are figures of soft golden light (no real faces). No zodiac animals, no lucky numbers.
+  {
+    const LS = LESSONS[(((dayNo + 2) % LESSONS.length) + LESSONS.length) % LESSONS.length], n = LS.lines.length, last = n - 1;   // 1 Dec 2026 = script 06, then 07, 08 …
+    const lessonCam = ["Slow push-in.", "Slow orbit around the scene.", "Gentle crane down from the golden clouds.", "Slow sideways glide.", "Slow pull-back to a wide shot.", "Slow tilt up.", "Low tracking shot.", "Soft rack focus from the foreground to the scene."];
+    const parable = "The other people in this scene are figures made of soft, warm golden light, like living silhouettes with no detailed faces: graceful and expressive in their body language, never scary.";
+    const LSC = LS.lines.map(([en, kmL, pic], i) => {
+      const onCam = i === 0 || i === last;
+      const prompt = onCam
+        ? `${cap(HOST_LOOK)}, stands on the golden stage facing the camera and speaks to the viewer with natural lip movements and small, sincere hand gestures. Beside her, ${pic}. ${parable} Medium shot, ${i === 0 ? "gentle push-in toward Chanda" : "slow pull-back as she finishes"}. ${LOCK_HOST}`
+        : `On the golden stage, ${pic}. ${parable} Chanda is not in this scene. ${lessonCam[(i + dayNo) % lessonCam.length]}`;
+      return [i === 0 ? "The hook – Chanda on camera" : i === last ? "The lesson – Chanda on camera" : `Part ${i + 1}`, prompt, en, kmL, onCam];
+    });
+    VIDEOS.push({ id: "lesson", name: `Life-lesson video – ${LS.no}: ${LS.en} (${n} scenes, ${n * 10} seconds)`, secs: n * 10, scenes: LSC,
+      intro: `A ${n * 10}-second life-lesson video, "${LS.en}" (${LS.km}), script ${LS.no} of your scripts 06–15 (a new one every day, in turn): ${n} clips of 10 seconds. Set the clip length in Flow to 10 seconds and add only Chanda as an ingredient (no zodiac character in this video). Chanda is on camera and speaks with lip-sync in scenes 1 and ${n}; in the other scenes she narrates off screen while figures of golden light act out the lesson on the golden stage. For each scene, press "Copy + Khmer voice" or "Copy + English voice". Put the clips in order 1 to ${n}.` });
+    POSTS.lesson = [
+      ["Title – Khmer", `${LS.emo} ${LS.km} | ${D}`],
+      ["Title – English", `${LS.emo} ${LS.en}`],
+      ["Caption – Khmer (Facebook, TikTok)", `${LS.emo} ${LS.km}\n\n${LS.lines.map((x) => x[1]).join("\n")}\n\n💬 តើអ្នកធ្លាប់ជួបរឿងបែបនេះទេ? សរសេរប្រាប់យើង ក្នុងមតិយោបល់។\n🙏 Share ទៅកាន់មនុស្សដែលត្រូវការឮពាក្យនេះ ថ្ងៃនេះ។\n\n#មេរៀនជីវិត #ចិត្តវិទ្យា #MyBirthSign #ពាក្យល្អៗ`],
+      ["Caption – English (Facebook, TikTok)", `${LS.emo} ${LS.en}\n\n${LS.lines.map((x) => x[0]).join("\n")}\n\n💬 Have you been through this? Tell us in the comments.\n🙏 Share it with someone who needs to hear it today.\n\n#LifeLessons #Psychology #MyBirthSign #SelfGrowth`],
+    ];
+  }
   VIDEOS.forEach((v) => { v.posts = POSTS[v.id]; });
   // the owner's own voice-over for a scene (Studio "Update voice-over", 16/11/2026; every video with a scene list since
   // the same evening): their words, and the picture the AI wrote to show them, replace that scene's lines and picture.
@@ -1862,7 +2101,7 @@ Tip: thick bold font, yellow or white with a dark outline, short enough to read 
   // which has daytime scenes); the constellation takes the shape of the video's own animal
   const skyFor = (v, i) => {
     if (v.id === "story") return "";
-    const a = (v.id === "easy" && careful.length ? careful[0] : day).toLowerCase();
+    const a = v.id === "lesson" ? "lotus flower" : (v.id === "easy" && careful.length ? careful[0] : day).toLowerCase();
     const SKY = [
       `the clouds part and wide beams of silver-gold moonlight pour down through the mist like a curtain of light`,
       `the stars slowly join with fine golden lines into a glowing constellation shaped like the ${a}, which shimmers and then softly fades`,
@@ -1898,13 +2137,13 @@ Tip: thick bold font, yellow or white with a dark outline, short enough to read 
       "She looks at the viewer with patient, understanding eyes and a soft, comforting smile, calm and close like a trusted friend."],
   };
   const NATURAL = "Natural, believable acting with real micro-expressions, never exaggerated or theatrical.";
-  const hostFeel = (v, i) => `${DV(63, v.id === "easy" ? FEEL.care : i === 0 ? FEEL.hello : i === v.scenes.length - 1 ? FEEL.bye : FEEL.middle, i)} ${NATURAL}`;
+  const hostFeel = (v, i) => `${DV(63, v.id === "easy" || v.id === "lesson" ? FEEL.care : i === 0 ? FEEL.hello : i === v.scenes.length - 1 ? FEEL.bye : FEEL.middle, i)} ${NATURAL}`;
   const videoMd = (v) => `## ${v.name}
 ${v.intro || `${v.secs === 80 ? "An" : "A"} ${v.secs}-second video about the ${day}, today's luckiest animal: ${v.scenes.length} clips of 10 seconds. Set the clip length in Flow to 10 seconds and add Chanda and the saved character ${FLOW_NAME(day)} as ingredients. ${v.scenes.some((x) => x[4]) ? `Chanda is on camera and speaks with lip-sync in scenes ${[1, ...v.scenes.map((x, i) => x[4] ? i + 1 : 0).filter(Boolean)].join(", ")}; in the other scenes she narrates off screen` : "Chanda opens the video on camera with the hook and narrates the rest off screen"}. The animals never speak or move their mouths: they only act. For each scene, press "Copy + English voice" or "Copy + Khmer voice": it copies the style line, the scene and the voice together. Put the clips in order 1 to ${v.scenes.length}.`}
 ${v.chapters ? `\n### YouTube chapters (paste into the description)\n${v.chapters.map(([t, n]) => `${t} ${n}`).join("\n")}\n` : ""}${v.metaMd ? `\n${v.metaMd}\n` : ""}${v.posts ? `\n${v.posts.map(([h, t]) => `### ${h}\n${t}`).join("\n\n")}\n` : ""}
 ${v.scenes.map(([t, prompt, en, kmL, onCam], i) => `### Scene ${i + 1} – ${t} (${mmss(i * 10)}–${mmss(i * 10 + 10)})${v.edited && v.edited.includes(i) ? " · your voice-over" : ""}\n${prompt}${(i === 0 && v.host) || onCam ? ` ${hostFeel(v, i)}` : ""}${skyFor(v, i) ? ` ${skyFor(v, i)}` : ""}\nEnglish voice: ${audio("en", (i === 0 && v.host) || !!onCam, en)}\nKhmer voice: ${audio("km", (i === 0 && v.host) || !!onCam, kmFlow(kmL))}`).join("\n\n")}
 
-## Voice-over – ${v.id === "long" ? "long YouTube video" : v.id === "story" ? "story video" : v.id === "easy" ? "take-it-easy video" : v.id === "yt8" ? "full fortune video" : `${v.secs}-second video`}
+## Voice-over – ${v.id === "long" ? "long YouTube video" : v.id === "story" ? "story video" : v.id === "easy" ? "take-it-easy video" : v.id === "lesson" ? "life-lesson video" : v.id === "yt8" ? "full fortune video" : `${v.secs}-second video`}
 The same lines as the voice in each scene above, all together, for recording the voice yourself or with text-to-speech (then copy the scenes with plain "Copy", so Flow does not add a voice too).
 
 ### English
