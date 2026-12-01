@@ -238,7 +238,8 @@ function kmNumber(n) {
 // Khmer inside the Google Flow prompts only: no "។" (a space marks the pause instead); subtitles and voice-over text keep it
 // and never the word "bom-phot" (U+1794 U+17C6 U+1795 U+17BB U+178F), which Flow does not read right (the owner, 1 Dec 2026):
 // "ti-bom-phot" (at last) -> "នៅទីចុង", otherwise "ជាងគេ". The source text no longer uses it either.
-export const kmFlow = (t) => kmSpeak(t).replace(/ទី\u1794\u17c6\u1795\u17bb\u178f/g, "នៅទីចុង").replace(/\u1794\u17c6\u1795\u17bb\u178f/g, "ជាងគេ").replace(/របស់/g, "របោះ").replace(/\s*។\s*/g, " ").replace(/ {2,}/g, " ").trim();
+// and, for Flow only: "៖" becomes a pause (a space), and the subscript "្ដ" is written "្ត" (the same sound; Flow reads it better)
+export const kmFlow = (t) => kmSpeak(t).replace(/\s*៖\s*/g, " ").replace(/\u17d2\u178a/g, "\u17d2\u178f").replace(/ទី\u1794\u17c6\u1795\u17bb\u178f/g, "នៅទីចុង").replace(/\u1794\u17c6\u1795\u17bb\u178f/g, "ជាងគេ").replace(/របស់/g, "របោះ").replace(/\s*។\s*/g, " ").replace(/ {2,}/g, " ").trim();
 export const kmSpeak = (t) => t.replace(/([\u1780-\u17d3]) (?=\d)/g, "$1").replace(/\d+/g, (d) => kmNumber(Number(d)));
 // Life-lesson videos for the Studio (the owner's scripts 06–15, added 1 Dec 2026): one script a day, in turn.
 // Each line is one 10-second scene: [English voice, Khmer voice, picture]. Chanda is on camera in the first and the
@@ -975,7 +976,9 @@ export function buildPack(iso, F, forSign, data = null, P = null, edits = null) 
     });
     return [a, H];
   }));
-  const HLBL = { general: ["", ""], love: ["Love:", "ស្នេហា៖"], career: ["Work:", "ការងារ៖"], money: ["Money:", "លុយកាក់៖"], careful: ["Be careful:", "ប្រយ័ត្ន៖"], advice: ["Advice:", "ដំបូន្មាន៖"] };
+  // Khmer: spoken lead-ins, not list labels (the owner, 1 Dec 2026: Flow read "ស្នេហា៖ …" wrong, because the voice line
+  // has no "។" and the label ran into the sentence before it)
+  const HLBL = { general: ["", ""], love: ["Love:", "ចំណែកស្នេហាវិញ"], career: ["Work:", "ចំណែកការងារវិញ"], money: ["Money:", "ចំណែកលុយកាក់វិញ"], careful: ["Be careful:", "តែសូមប្រយ័ត្ន"], advice: ["Advice:", "ដំបូន្មានគឺ"] };
   const fitsLang = [(t) => enSpoken(t) <= 23, (t) => [...kmFlow(t)].length <= 125];
   // one part of a sign's horoscope as a spoken line (English, Khmer): the whole text if it fits the clip, else its first
   // sentence, else the standard line; English and Khmer always take the same choice, so both voices say the same thing
