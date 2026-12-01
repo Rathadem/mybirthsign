@@ -26,7 +26,7 @@ for (let i = 0; i < 120; i++) {
   const big = [...new Set(lucky.flatMap((v) => [v.d3, v.d4, v.d5]).map(String))];
   const v60 = P.vids.find((v) => v.id === "60s");
   ok(v60.scenes.length === 8, `${d}: the 60-second video keeps 8 scenes`);
-  ok(v60.scenes[6].title === "Make a wish", `${d}: scene 7 of the 60-second video is the wish scene (${v60.scenes[6].title})`);
+  ok(v60.scenes[6].title === "A lesson for today", `${d}: scene 7 of the 60-second video is the life-lesson scene (was the wish scene; never lucky numbers) (${v60.scenes[6].title})`);
   for (const v of P.vids.filter((x) => x.id === "60s" || x.id === "easy")) {
     v.scenes.forEach((s, j) => {
       const t = [s.title, s.en, s.km, s.picture].join(" ");

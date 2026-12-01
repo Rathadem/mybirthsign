@@ -1452,14 +1452,19 @@ function buildPack(iso, F, forSign, data = null, P = null, edits = null) {
     // the 60-second video's scene 7 (owner's request, 20/11/2026: no lucky-number scene in the Facebook videos, because
     // Facebook made the Page harder to find for people under 18): a wish, in the same place and length as the old
     // lucky-numbers scene, so scene numbers and saved voice-over edits stay the same. The call to comment stays.
-    wish60: ["Make a wish", `${DV(27, WISH_OBJ(dl), 2)} ${DV(38, CAM, 2)} Peaceful, warm and magical mood. ${alive(day)} ${lockAnimal(day)}`,
-      ...V(3, 13, [
-        ["Make a small wish today, and take one kind step toward it. Comment your sign below, and save this video!",
-          "ថ្ងៃនេះ សូមប្រាថ្នាអ្វីមួយតូចៗ ហើយធ្វើរឿងល្អមួយ។ សូមសរសេររាសីរបស់អ្នក ក្នុងមតិយោបល់ ហើយរក្សាទុកវីដេអូនេះ!"],
-        ["A peaceful heart helps good luck find its way to you. Comment your sign below, and save this video!",
-          "ចិត្តដែលស្ងប់ នឹងជួយនាំសំណាងល្អ មករកអ្នក។ សូមសរសេររាសីរបស់អ្នក ក្នុងមតិយោបល់ ហើយរក្សាទុកវីដេអូនេះ!"],
-        ["Make a wish with a calm and happy heart. Comment your sign below, and save this video!",
-          "សូមប្រាថ្នាអ្វីមួយ ដោយចិត្តស្ងប់ និងរីករាយ។ សូមសរសេររាសីរបស់អ្នក ក្នុងមតិយោបល់ ហើយរក្សាទុកវីដេអូនេះ!"]])],
+    // since 1 Dec 2026 (the owner: "combine with life lessons"): a short life lesson about luck, a different one each day
+    wish60: ["A lesson for today", `${DV(27, WISH_OBJ(dl), 2)} ${DV(38, CAM, 2)} Peaceful, warm and magical mood. ${alive(day)} ${lockAnimal(day)}`,
+      ...((x) => [`${x[0]} Comment your sign below!`, `${x[1]} សូមសរសេររាសីរបស់អ្នក ក្នុងមតិយោបល់!`])(V(10, 13, [
+        ["Luck can open the door, but only you can walk through it.", "សំណាងអាចបើកទ្វារឲ្យ… តែមានតែអ្នកទេ ដែលអាចដើរចូលបាន។"],
+        ["Good luck stays longer with a grateful heart.", "សំណាងល្អ នៅជាមួយយូរ… ជាមួយចិត្តដែលចេះដឹងគុណ។"],
+        ["Share your good day with someone. Luck grows when it is shared.", "ចែករំលែកថ្ងៃល្អ ទៅអ្នកដទៃ… សំណាងកាន់តែច្រើន ពេលយើងចេះចែករំលែក។"],
+        ["Keep the people who are happy for your success. They are part of your luck.", "រក្សាមនុស្សដែលសប្បាយចិត្ត ពេលអ្នកជោគជ័យ… គេក៏ជាសំណាងមួយរបស់អ្នកដែរ។"],
+        ["A lucky day is not for showing off. It is for planting seeds for tomorrow.", "ថ្ងៃសំណាង មិនមែនសម្រាប់អួតទេ… គឺសម្រាប់សាបព្រោះគ្រាប់ពូជ ទុកថ្ងៃស្អែក។"],
+        ["Don't wait for the perfect time. Today's chance won't wait for you.", "កុំរង់ចាំពេលល្អឥតខ្ចោះ… ឱកាសថ្ងៃនេះ មិនរង់ចាំអ្នកទេ។"],
+        ["Real luck is the people who stand by you on your hard days.", "សំណាងពិត… គឺមនុស្សដែលនៅក្បែរអ្នក ទាំងថ្ងៃដែលអ្នកលំបាក។"],
+        ["The kindness you give today comes back when you least expect it.", "ចិត្តល្អដែលអ្នកផ្តល់ថ្ងៃនេះ… នឹងត្រឡប់មកវិញ ពេលអ្នកមិនបានរំពឹង។"],
+        ["When luck comes, stay humble. When it goes, stay strong.", "ពេលសំណាងមកដល់ សូមរាបទាប… ពេលវាចាកចេញ សូមរឹងមាំ។"],
+        ["Your energy draws your luck. Protect your peace today.", "ថាមពលរបស់អ្នក ទាក់ទាញសំណាង… ថ្ងៃនេះ សូមការពារភាពស្ងប់ក្នុងចិត្ត។"]]))],
     // the lucky-numbers scene of the YouTube full-fortune video (yt8); the line stays the same every day, only the picture changes
     num60: ["Lucky numbers", `${V(4, 9, [
         `Wide, symmetrical front shot: a huge glowing golden wheel rises out of the lotus pond in front of the temple, spins with beams of golden light, then slows to a gentle shining turn. The ${dl} bounces excitedly in front of it and glances back at the camera, delighted.`,
@@ -1880,8 +1885,16 @@ Tip: thick bold font, yellow or white with a dark outline, short enough to read 
         `Today, ${dateEn}, is ${/^[AEIOU]/.test(day) ? "an" : "a"} ${day} day, opposite the ${c} in the zodiac circle. Some days don't go to plan.`,
         `ថ្ងៃនេះ ${dateKm} ជាថ្ងៃឆ្នាំ${dayKm} ទល់មុខឆ្នាំ${ck} ក្នុងរង្វង់រាសី។ មានថ្ងៃខ្លះ អ្វីៗមិនដូចការគ្រោងទុកទេ។`],
       ["Stop and breathe", `Continuing from the previous scene: the ${cl} sits down on the stepping stone where it stopped, closes its eyes and takes a slow, deep breath, and its whole body relaxes. The ripples around the stones slowly fade until the water is still. Close-up, slow push-in. ${SAME}`,
-        "And that's okay. Everyone has days like this. A quiet day is not a bad day. It is a day to breathe.",
-        "ហើយវាមិនអីទេ។ មនុស្សគ្រប់គ្នា ធ្លាប់មានថ្ងៃបែបនេះ។ ថ្ងៃស្ងប់ស្ងាត់ មិនមែនជាថ្ងៃអាក្រក់ទេ គឺជាថ្ងៃសម្រាប់ដកដង្ហើមវែងៗ។"],
+        ...V(8, 61, [   // a life lesson about hard days, a different one each day (since 1 Dec 2026)
+          ["And that's okay. Everyone has days like this. A quiet day is not a bad day. It is a day to breathe.",
+            "ហើយវាមិនអីទេ។ មនុស្សគ្រប់គ្នា ធ្លាប់មានថ្ងៃបែបនេះ។ ថ្ងៃស្ងប់ស្ងាត់ មិនមែនជាថ្ងៃអាក្រក់ទេ គឺជាថ្ងៃសម្រាប់ដកដង្ហើមវែងៗ។"],
+          ["And that's okay. One hard day does not mean a hard life.", "ហើយវាមិនអីទេ។ ថ្ងៃលំបាកមួយ… មិនមែនមានន័យថា ជីវិតលំបាកនោះទេ។"],
+          ["Not every day has to be a win. Some days are just for resting.", "មិនមែនគ្រប់ថ្ងៃ ត្រូវតែឈ្នះនោះទេ… ថ្ងៃខ្លះ គឺសម្រាប់សម្រាកប៉ុណ្ណោះ។"],
+          ["Not every argument needs an answer today. Silence can protect your peace.", "មិនមែនគ្រប់ការប្រកែក ត្រូវការចម្លើយថ្ងៃនេះទេ… ភាពស្ងៀមស្ងាត់ អាចការពារចិត្តអ្នកបាន។"],
+          ["Stopping to breathe is not giving up. It is how you gather your strength.", "ការឈប់ដកដង្ហើម មិនមែនជាការចុះចាញ់ទេ… គឺជាវិធីប្រមូលកម្លាំងឡើងវិញ។"],
+          ["Everyone has days like this. Be as kind to yourself as you are to others.", "មនុស្សគ្រប់គ្នា ធ្លាប់មានថ្ងៃបែបនេះ… សូមមេត្តាខ្លួនឯង ដូចអ្នកមេត្តាអ្នកដទៃ។"],
+          ["Some days, saying less is wiser. Words can add wood to the fire.", "ថ្ងៃខ្លះ និយាយតិច គឺឆ្លាតជាង… ព្រោះពាក្យសម្ដី អាចបន្ថែមអុសចូលក្នុងភ្លើង។"],
+          ["You don't have to fix everything today. One calm breath is enough.", "អ្នកមិនចាំបាច់ដោះស្រាយអ្វីៗទាំងអស់ថ្ងៃនេះទេ… ដង្ហើមស្ងប់មួយ ក៏គ្រប់គ្រាន់ហើយ។"]])],
       ["Looking inside", `Continuing from the previous scene: still sitting on the stepping stone, the ${cl} opens its eyes and looks down at its reflection in the now-still water. It tilts its head thoughtfully, then gives its reflection a small, honest smile. Camera moves slowly down to the reflection. ${SAME}`,
         site("careful", "en") || `Be careful today: you ${weakE}. Pause before you react.`,
         site("careful", "km") || `សូមប្រយ័ត្នថ្ងៃនេះ៖ ${weakK}។ សូមឈប់បន្តិច មុននឹងឆ្លើយតប។`],
@@ -1892,8 +1905,15 @@ Tip: thick bold font, yellow or white with a dark outline, short enough to read 
         site("money", "en") ? `${site("money", "en")} At work, one thing at a time.` : "At work and with money, take small, careful steps. Finish one thing, then the next.",
         site("money", "km") ? `${site("money", "km")} ការងារ សូមធ្វើម្ដងមួយៗ។` : "ក្នុងការងារ និងលុយកាក់ សូមបោះជំហានតូចៗ ដោយប្រុងប្រយ័ត្ន។ បញ្ចប់រឿងមួយ រួចសឹមធ្វើរឿងបន្ទាប់។"],
       ["Brighter days ahead", `Continuing from the previous scene: at the top of the steps the ${cl} reaches the temple terrace and turns to look back over the moonlit pond and the stepping stones it crossed. Lanterns rise slowly into the sky, and a warm glow lights its face as it smiles, calm and proud. Wide shot, slow pull-back. ${SAME}`,
-        "Slow is still moving forward. Every quiet day makes you stronger, and brighter days are already on their way.",
-        "យឺត ក៏នៅតែជាការឈានទៅមុខដែរ។ រាល់ថ្ងៃស្ងប់ស្ងាត់ ធ្វើឲ្យអ្នកកាន់តែរឹងមាំ ហើយថ្ងៃភ្លឺស្វាង កំពុងមកដល់។"],
+        ...V(7, 62, [   // a life lesson about hope, a different one each day (since 1 Dec 2026)
+          ["Slow is still moving forward. Every quiet day makes you stronger, and brighter days are already on their way.",
+            "យឺត ក៏នៅតែជាការឈានទៅមុខដែរ។ រាល់ថ្ងៃស្ងប់ស្ងាត់ ធ្វើឲ្យអ្នកកាន់តែរឹងមាំ ហើយថ្ងៃភ្លឺស្វាង កំពុងមកដល់។"],
+          ["Walk with people who lift you up, and tomorrow will feel lighter.", "ចូរដើរជាមួយអ្នកដែលលើកទឹកចិត្តអ្នក… ហើយថ្ងៃស្អែក នឹងស្រាលជាងនេះ។"],
+          ["Look how far you have come. One hard day cannot erase that.", "សូមមើលថា អ្នកបានដើរមកឆ្ងាយប៉ុណ្ណា… ថ្ងៃលំបាកមួយ មិនអាចលុបវាបានទេ។"],
+          ["The people who stay on your hard days are the ones worth keeping.", "មនុស្សដែលនៅក្បែរអ្នក ក្នុងថ្ងៃលំបាក… គឺជាមនុស្សដែលគួររក្សាទុក។"],
+          ["Storms don't last forever. Every quiet step makes you stronger.", "ព្យុះមិនដែលនៅជារៀងរហូតទេ… រាល់ជំហានស្ងប់ៗ ធ្វើឲ្យអ្នកកាន់តែរឹងមាំ។"],
+          ["You can't control the day, but you can choose where your energy goes.", "អ្នកមិនអាចគ្រប់គ្រងថ្ងៃនេះបានទេ… តែអ្នកអាចជ្រើសរើសថា ថាមពលរបស់អ្នក គួរទៅកន្លែងណា។"],
+          ["Rest is part of the journey. Tomorrow, you rise again.", "ការសម្រាក ក៏ជាផ្នែកមួយនៃដំណើរដែរ… ថ្ងៃស្អែក អ្នកនឹងក្រោកឈរឡើងវិញ។"]])],
       ["Goodbye – Chanda on camera", hostEasy(`Continuing from the previous scene, on the same terrace: a two-shot of Chanda and ${LOOK[c]}, the same ${cl} as in every scene, together and both clearly in frame, the ${cl} sitting calm and smiling right beside her. As she speaks, Chanda gently holds out her hands to ${BUDDY.ref} from the earlier scenes; it rises up between them and bursts softly into a shower of golden light and glowing lotus petals that drift down around them, wrapping the ${cl} in a warm, gentle golden glow. The ${cl} looks up at the light, relaxes and smiles, then waves goodbye together with Chanda, without speaking, its mouth closed. Lanterns float up over the pond behind them. No other animals.`),
         "Rest well tonight. Tomorrow is a new day, and it could be yours. Follow MyBirthSign for your fortune every day!",
         "យប់នេះ សូមសម្រាកឲ្យស្រួល។ ថ្ងៃស្អែក ជាថ្ងៃថ្មី ហើយអាចជាថ្ងៃរបស់អ្នក។ សូមតាមដាន MyBirthSign រៀងរាល់ថ្ងៃ!", true],
