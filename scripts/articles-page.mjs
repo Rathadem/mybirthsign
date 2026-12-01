@@ -3,7 +3,9 @@
 //
 // Made by scripts/build-site.mjs at build time, so it never needs updating by hand: the cards come from blog.html (its
 // "Latest Articles" grid, then the Popular Guides that are not in that grid, then the 12 animal guides) and from the
-// stories page (blog/zodiac-stories-legends.html), in each language that has them. A new article added to blog.html (for
+// stories page (blog/zodiac-stories-legends.html), in each language that has them. The cards are shown newest first
+// (owner's request, 01/12/2026), by the date each article gives Google (datePublished, else dateModified); the few
+// early guides with no date at all come last, in the order above. A new article added to blog.html (for
 // example by scripts/content/weekly-article.py) appears here on the next build; a scheduled article that is not live yet is
 // dropped from this page by the same build step that drops it from the blog page (the cards keep the
 // `<a class="bv2-latest-card…" href="…">` shape that step looks for).
@@ -66,6 +68,17 @@ export function articlesPage(ROOT) {
   const B = segments(blog), S = segments(storyHub);
   const storySlugs = new Set(["zodiac-stories-legends", ...[...storyHub.matchAll(/<a class="sl-card[^"]*" href="([a-z0-9-]+)"/g)].map((m) => m[1])]);
   const exists = (slug) => fs.existsSync(path.join(ROOT, "blog", slug + ".html"));
+  // the article's date, as its page gives it to Google ("" when it has none)
+  const dates = new Map();
+  const dateOf = (slug) => {
+    if (!dates.has(slug)) {
+      const html = read(`blog/${slug}.html`);
+      dates.set(slug, ((html.match(/"datePublished":\s*"(\d{4}-\d{2}-\d{2})/) || html.match(/"dateModified":\s*"(\d{4}-\d{2}-\d{2})/) || [])[1]) || "");
+    }
+    return dates.get(slug);
+  };
+  const newestFirst = (cards) => cards.map((c, i) => [dateOf((c.match(/href="blog\/([a-z0-9-]+)\.html"/) || [])[1]), i, c])
+    .sort((a, b) => (a[0] === b[0] ? a[1] - b[1] : !a[0] ? 1 : !b[0] ? -1 : a[0] < b[0] ? 1 : -1)).map((x) => x[2]);
   const years = fs.readdirSync(path.join(ROOT, "blog")).map((f) => (/^chinese-zodiac-(\d{4})\.html$/.exec(f) || [])[1]).filter(Boolean).sort();
   const yearLangs = years.length ? segments(read(`blog/chinese-zodiac-${years[0]}.html`)) : {};
 
@@ -103,6 +116,7 @@ export function articlesPage(ROOT) {
         cards.push(card(slug, "stories", lazyImg(img), L.t.stories, title, text, inner(body, /<span class="sl-read">([^<]*)<\/span>/) || readLabel));
       }
     }
+    cards.splice(0, cards.length, ...newestFirst(cards));
     const used = TOPICS.filter((tp) => cards.some((c) => c.includes(` ba-t-${tp}"`)));
     const chip = (tp) => `<button type="button" class="ba-chip" data-ba-topic="${tp}" aria-pressed="${tp === "all"}">${L.t[tp]} <span class="ba-n"></span></button>`;
     const animals = (seg.match(/<section class="bv2-section" id="zodiac-animals[^"]*">[\s\S]*?<\/section>/) || [""])[0];
