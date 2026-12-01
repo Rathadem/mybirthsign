@@ -43,7 +43,7 @@ for (const d of ["2026-11-16", "2026-11-20", "2027-02-06"]) {
   // incomplete edits are ignored
   ok(buildPack(d, F, forSign, null, P, { "60s": { 2: { km } }, "nope": { 1: { km, en, picture: pic } } }).md === p0.md, `${d}: incomplete edits, and unknown videos, change nothing`);
   // every video with a scene list (the same evening: "to all")
-  ok(p0.vids.map((v) => v.id).join() === "60s,180s,long,story,easy,yt8", `${d}: the panel lists all six videos`);
+  ok(p0.vids.map((v) => v.id).join() === "60s,180s,long,story,easy,yt8,lesson", `${d}: the panel lists all seven videos (the life-lesson video since 1 Dec 2026)`);
   const order = p0.md.split(/\n(?=## )/).map((x) => x.split("\n")[0]);
   for (const v of p0.vids) {
     const i = Math.min(5, v.scenes.length - 2), sc = v.scenes[i];
