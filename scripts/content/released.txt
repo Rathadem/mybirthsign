@@ -22,3 +22,10 @@
 2026-11-26 goat-horoscope-2027
 2026-11-30 fire-element-in-each-sign
 2026-11-30 monkey-horoscope-2027
+2026-12-01 king-ang-duong
+2026-12-01 king-norodom
+2026-12-01 king-sisowath
+2026-12-01 king-sisowath-monivong
+2026-12-01 king-norodom-sihanouk
+2026-12-01 king-norodom-suramarit
+2026-12-01 king-norodom-sihamoni
