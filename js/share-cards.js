@@ -192,13 +192,14 @@
     return ctx;
   }
   // Celebration frame (owner's request 02/12/2026): the owner's "Khmer Marriage" frame (images/cards/card-frame-khmer-marriage.webp,
-  // 1080x1080: Cambodian flag, title and UNESCO line on top, Angkor and lotus at the bottom, a blank cream window in the middle)
+  // 1080x1080: Cambodian flag and title on top, Angkor and lotus at the bottom, a blank cream window in the middle; the owner's
+  // copy without the UNESCO logo since 02/12/2026)
   // for the days after UNESCO inscribed the traditional Khmer wedding on 02/12/2026. Feed (portrait) and story cards dated
   // FRAME.from to FRAME.to (Cambodia time) use it; square cards and every other day keep the lotus picture. The frame's rows
   // FRAME.top to FRAME.top + FRAME.band (straight sides only) stretch to the card's height; the card's own content sits in a
   // night-blue panel inside the window, and the brand line and QR code go on the cream below it, above the Angkor silhouette.
-  var FRAME = { src: "images/cards/card-frame-khmer-marriage.webp", from: "2026-12-02", to: "2026-12-09", top: 517, band: 86,
-                panel: { x: 96, y: 378, w: 888, bottom: 700, r: 48 } };
+  var FRAME = { src: "images/cards/card-frame-khmer-marriage.webp?v=2", from: "2026-12-02", to: "2026-12-09", top: 500, band: 100,
+                panel: { x: 84, y: 366, w: 906, bottom: 700, r: 64 } };
   var frameImg = null;
   function cardDay() {   // the card's day: scripts/telegram-cards.mjs sets window.MBS_CARD_DATE; otherwise today in Cambodia (UTC+7)
     var d = window.MBS_CARD_DATE;
@@ -209,7 +210,7 @@
     var H = format === "story" ? FORMATS.story.h : FORMATS.portrait.grow, E = H - W, P = FRAME.panel, top = FRAME.top, band = FRAME.band;
     var c = document.createElement("canvas"); c.width = W; c.height = H; var ctx = alignByHand(c.getContext("2d"));
     var k = fr.width / W;
-    ctx.drawImage(fr, 0, 0, fr.width, top * k, 0, 0, W, top);                                   // top: flag, title, UNESCO line
+    ctx.drawImage(fr, 0, 0, fr.width, top * k, 0, 0, W, top);                                   // top: flag and title
     ctx.drawImage(fr, 0, top * k, fr.width, band * k, 0, top, W, band + E);                      // straight sides, stretched
     ctx.drawImage(fr, 0, (top + band) * k, fr.width, fr.height - (top + band) * k, 0, top + band + E, W, W - top - band);   // bottom: Angkor, lotus
     var py = P.y, ph = P.bottom + E - py;
@@ -226,12 +227,12 @@
     ctx.save(); ctx.shadowColor = "rgba(5,3,18,.85)"; ctx.shadowBlur = 8;
     ctx.drawImage(m, 0, 0, W, end, (W - dw) / 2, py + (ph - dh) / 2, dw, dh);
     ctx.restore();
-    var fy = P.bottom + E, bx = 470;                                                           // brand line on the cream, QR to its right
+    var fy = P.bottom + E, bx = 455;                                                           // brand line on the cream, QR to its right
     ctx.textAlign = "center"; ctx.fillStyle = "#8b1a1a"; font(ctx, "en", "head", 34, 700); ctx.fillText("MyBirthSign", bx, fy + 42);
     font(ctx, "en", "body", 24, 600); ctx.fillStyle = "#7a4b0e"; ctx.fillText("mybirthsign.com", bx, fy + 71);
     font(ctx, L, "body", 17, 400); ctx.fillStyle = "rgba(92,60,20,.9)"; ctx.fillText(wrap(ctx, note, 540, L, 1)[0] || "", bx, fy + 96);
     if (qrImg) {
-      var q = 84, qx = 794, qy = fy + 12;
+      var q = 84, qx = 776, qy = fy + 12;
       roundRect(ctx, qx - 6, qy - 6, q + 12, q + 12, 12); ctx.fillStyle = "#fffaec"; ctx.fill(); ctx.strokeStyle = "#d9b25a"; ctx.lineWidth = 2; ctx.stroke();
       ctx.imageSmoothingEnabled = false; ctx.drawImage(qrImg, qx, qy, q, q); ctx.imageSmoothingEnabled = true;
     }
