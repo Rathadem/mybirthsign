@@ -68,6 +68,7 @@ await page.addStyleTag({ url: "https://fonts.googleapis.com/css2?family=Noto+San
 await page.addScriptTag({ url: base + "/js/lucky-digits.js" }).catch(() => {});
 await page.addScriptTag({ url: base + "/js/share-cards.js" });
 await page.waitForFunction(() => !!window.MBSShareCards);
+await page.evaluate((d) => { window.MBS_CARD_DATE = d; }, date);   // dated card designs (e.g. a celebration frame) follow the cards' day
 
 const dir = path.join(out, date);
 fs.mkdirSync(dir, { recursive: true });

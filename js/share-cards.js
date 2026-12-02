@@ -191,6 +191,52 @@
     };
     return ctx;
   }
+  // Celebration frame (owner's request 02/12/2026): the owner's "Khmer Marriage" frame (images/cards/card-frame-khmer-marriage.webp,
+  // 1080x1080: Cambodian flag, title and UNESCO line on top, Angkor and lotus at the bottom, a blank cream window in the middle)
+  // for the days after UNESCO inscribed the traditional Khmer wedding on 02/12/2026. Feed (portrait) and story cards dated
+  // FRAME.from to FRAME.to (Cambodia time) use it; square cards and every other day keep the lotus picture. The frame's rows
+  // FRAME.top to FRAME.top + FRAME.band (straight sides only) stretch to the card's height; the card's own content sits in a
+  // night-blue panel inside the window, and the brand line and QR code go on the cream below it, above the Angkor silhouette.
+  var FRAME = { src: "images/cards/card-frame-khmer-marriage.webp", from: "2026-12-02", to: "2026-12-09", top: 517, band: 86,
+                panel: { x: 96, y: 378, w: 888, bottom: 700, r: 48 } };
+  var frameImg = null;
+  function cardDay() {   // the card's day: scripts/telegram-cards.mjs sets window.MBS_CARD_DATE; otherwise today in Cambodia (UTC+7)
+    var d = window.MBS_CARD_DATE;
+    return /^\d{4}-\d{2}-\d{2}$/.test(d || "") ? d : new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+  }
+  function frameOn(format) { var d = cardDay(); return format !== "square" && d >= FRAME.from && d <= FRAME.to; }
+  function framed(L, note, format, m, end, fr, qrImg) {
+    var H = format === "story" ? FORMATS.story.h : FORMATS.portrait.grow, E = H - W, P = FRAME.panel, top = FRAME.top, band = FRAME.band;
+    var c = document.createElement("canvas"); c.width = W; c.height = H; var ctx = alignByHand(c.getContext("2d"));
+    var k = fr.width / W;
+    ctx.drawImage(fr, 0, 0, fr.width, top * k, 0, 0, W, top);                                   // top: flag, title, UNESCO line
+    ctx.drawImage(fr, 0, top * k, fr.width, band * k, 0, top, W, band + E);                      // straight sides, stretched
+    ctx.drawImage(fr, 0, (top + band) * k, fr.width, fr.height - (top + band) * k, 0, top + band + E, W, W - top - band);   // bottom: Angkor, lotus
+    var py = P.y, ph = P.bottom + E - py;
+    var g = ctx.createLinearGradient(0, py, 0, py + ph); g.addColorStop(0, "#2a1b66"); g.addColorStop(0.45, "#170f45"); g.addColorStop(1, "#0b0826");
+    ctx.save(); ctx.shadowColor = "rgba(70,40,0,.35)"; ctx.shadowBlur = 18; roundRect(ctx, P.x, py, P.w, ph, P.r); ctx.fillStyle = g; ctx.fill(); ctx.restore();
+    ctx.save(); roundRect(ctx, P.x, py, P.w, ph, P.r); ctx.clip();
+    var glow = ctx.createRadialGradient(W / 2, py + 140, 20, W / 2, py + 140, 560); glow.addColorStop(0, "rgba(255,226,160,.24)"); glow.addColorStop(1, "rgba(255,226,160,0)");
+    ctx.fillStyle = glow; ctx.fillRect(P.x, py, P.w, ph);
+    for (var i = 0; i < 46; i++) { var sx = P.x + 24 + (i * 977 + 131) % (P.w - 48), sy = py + 24 + (i * 631) % Math.round(ph * 0.5), ss = (i % 3) + 1; ctx.fillStyle = "rgba(255,255,255," + (0.2 + (i % 4) * 0.1) + ")"; ctx.fillRect(sx, sy, ss, ss); }
+    ctx.restore();
+    ctx.strokeStyle = "#d9b25a"; ctx.lineWidth = 3; roundRect(ctx, P.x, py, P.w, ph, P.r); ctx.stroke();
+    ctx.strokeStyle = "rgba(246,220,155,.45)"; ctx.lineWidth = 1.5; roundRect(ctx, P.x + 12, py + 12, P.w - 24, ph - 24, P.r - 10); ctx.stroke();
+    var s = Math.min(0.93, (ph - 44) / end), dw = W * s, dh = end * s;                          // the card's own content, centred in the panel
+    ctx.save(); ctx.shadowColor = "rgba(5,3,18,.85)"; ctx.shadowBlur = 8;
+    ctx.drawImage(m, 0, 0, W, end, (W - dw) / 2, py + (ph - dh) / 2, dw, dh);
+    ctx.restore();
+    var fy = P.bottom + E, bx = 470;                                                           // brand line on the cream, QR to its right
+    ctx.textAlign = "center"; ctx.fillStyle = "#8b1a1a"; font(ctx, "en", "head", 34, 700); ctx.fillText("MyBirthSign", bx, fy + 42);
+    font(ctx, "en", "body", 24, 600); ctx.fillStyle = "#7a4b0e"; ctx.fillText("mybirthsign.com", bx, fy + 71);
+    font(ctx, L, "body", 17, 400); ctx.fillStyle = "rgba(92,60,20,.9)"; ctx.fillText(wrap(ctx, note, 540, L, 1)[0] || "", bx, fy + 96);
+    if (qrImg) {
+      var q = 84, qx = 794, qy = fy + 12;
+      roundRect(ctx, qx - 6, qy - 6, q + 12, q + 12, 12); ctx.fillStyle = "#fffaec"; ctx.fill(); ctx.strokeStyle = "#d9b25a"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.imageSmoothingEnabled = false; ctx.drawImage(qrImg, qx, qy, q, q); ctx.imageSmoothingEnabled = true;
+    }
+    return new Promise(function (ok) { c.toBlob(function (b) { ok(b); }, "image/png"); });
+  }
   function render(L, note, format, body, bg, growTo) {
     var F = FORMATS[format] || FORMATS.portrait;
     var opts = { compact: format === "square", story: format === "story" };
@@ -202,7 +248,10 @@
     var avail = H - FOOT, scale = Math.min(1, avail / end);
     var c = document.createElement("canvas"); c.width = W; c.height = H; var ctx = alignByHand(c.getContext("2d"));
     var dw = W * scale, dh = end * scale, dy = Math.max(0, (avail - dh) / 2 + (opts.story ? 20 : 0));   // short content sits in the middle, not at the top
-    return Promise.all([qrReady, bgReady]).then(function (im) {
+    var useFrame = frameOn(format);
+    if (useFrame && !frameImg) frameImg = loadImg(base() + FRAME.src);
+    return Promise.all([qrReady, bgReady, useFrame ? frameImg : null]).then(function (im) {
+      if (im[2]) return framed(L, note, format, m, end, im[2], im[0]);                 // celebration frame; lotus card if it cannot load
       if (im[1]) photoBackground(ctx, H, im[1]); else (bg || background)(ctx, H);   // the moonlit-lake picture; drawn background if it cannot load
       if (im[1]) { ctx.save(); ctx.shadowColor = "rgba(5,3,18,.85)"; ctx.shadowBlur = 10; }   // soft shadow keeps text clear over the picture
       ctx.drawImage(m, 0, 0, W, end, (W - dw) / 2, dy, dw, dh);
