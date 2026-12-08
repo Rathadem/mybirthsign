@@ -257,7 +257,7 @@ export function factsFor(S, r, daily, lang, today = phnomPenhToday()) {
 let siteCache = { at: 0, idx: null, loading: null };
 const SITE_TTL = 30 * 60 * 1000;
 function normalise(s) { return " " + String(s).toLowerCase().replace(/[^a-z0-9ក-៿一-鿿]+/g, " ") + " "; }
-const STOP = new Set("the and for are was were with that this from what which who how why when does did your you about please tell know want can could would should will have has had any some more most into just also than then them they their there here our out get got give need much many very its it's is be do of to in on at by an or as if my me we us he she him her his i a so not no yes ok okay hi hello thanks thank".split(" "));
+const STOP = new Set("the and for are was were with that this from what which who how why when does did your you about please tell know want can could would should will have has had any some more most into just also than then them they their there here our out get got give need much many very its it's is be do of to in on at by an or as if my me we us he she him her his i a so not no yes ok okay hi hello thanks thank today now tonight".split(" "));
 
 export function buildSiteIndex(data) {
   const pages = data.pages || [], passages = data.passages || [];
@@ -448,12 +448,26 @@ export function fallbackReply(lang, { z1 = null, z2 = null, S = {}, r = {}, pass
     out.push((L === "km" ? "មើលលម្អិត៖ " : L === "zh" ? "详情：" : "More: ") + page(L, z2 ? (bz ? "/business-partner" : "/compatibility") : "/checker"));
     return out.join("\n");
   }
+  const years = (r.years || []).filter((y) => y >= 1900 && y <= 2060).slice(0, 2);
+  if (years.length && E && !(r.today || r.luck)) {
+    years.forEach((y) => {
+      const yo = E.yearOnly(y, null); if (!yo) return;
+      const a = yo.ifBornOnOrAfterLunarNewYear, b = yo.ifBornBeforeLunarNewYear, lny = dmy(`${y}-${yo.lunarNewYear}`);
+      out.push(`${EMOJI[a.animal]} ` + (L === "km" ? `${y}៖ ចាប់ពីចូលឆ្នាំចិន (${lny}) គឺ${signName(L, a)}` + (yo.sameAnimalAllYear ? "។" : `។ មុនថ្ងៃនោះ គឺ${signName(L, b)}។`)
+        : L === "zh" ? `${y} 年：农历新年（${lny}）起为${signName(L, a)}` + (yo.sameAnimalAllYear ? "。" : `；在那之前为${signName(L, b)}。`)
+        : `${y}: from Lunar New Year (${lny}) it is ${signName(L, a)}` + (yo.sameAnimalAllYear ? "." : `; before that date, ${signName(L, b)}.`)));
+    });
+    if (out.length) { out.push((L === "km" ? "ផ្ញើថ្ងៃខែឆ្នាំកំណើតពេញ (dd/mm/yyyy) ដើម្បីដឹងច្បាស់៖ " : L === "zh" ? "发送完整生日（dd/mm/yyyy）查看准确结果：" : "Send the full birthday (dd/mm/yyyy) for an exact answer: ") + page(L, "/checker")); return out.join("\n"); }
+  }
   const animals = [...new Set([S.selfAnimal, ...(r.animals || [])].filter(Boolean))].slice(0, 2);
   if ((r.today || r.luck) && animals.length && E) {
     animals.forEach((a) => { const d = E.dailyLuck(today, a); if (d) out.push(`${EMOJI[a]} ${L === "km" ? "ថ្ងៃនេះ" : L === "zh" ? "今天" : "Today"} (${dmy(today)}), ${animalName(L, a)}: ${VERDICT[L][d.tier]}`); });
     if (out.length) { out.push((L === "km" ? "សំណាងប្រចាំថ្ងៃ៖ " : L === "zh" ? "每日运势：" : "Daily fortune: ") + page(L, "/blog")); return out.join("\n"); }
   }
-  const p = passages[0];
+  // a passage only stands in for an answer when it holds most of the question's words
+  const terms = queryTerms(r.raw || ""), latin = !/[\u1780-\u17ff\u4e00-\u9fff]/.test(r.raw || "");
+  const covers = (q) => { const n = normalise(q.title + " " + q.head + " " + q.text); return terms.length && terms.filter((t) => n.includes(t)).length / terms.length >= (latin ? 0.75 : 0.6); };
+  const p = passages.find(covers);
   if (p) {
     const text = p.text.length > 700 ? p.text.slice(0, 700).replace(/\s+\S*$/, "") + " …" : p.text;
     const head = p.head && p.head !== p.title ? `${p.title} — ${p.head}` : p.title;

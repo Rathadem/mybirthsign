@@ -15,7 +15,8 @@ the same bot that posts the daily fortune to the @MyBirthSign channel.
 4. It searches the site text for the passages that match the question. `scripts/bot-index.mjs` writes that text
    to `dist/data/bot/site-index.json` on every build, so new articles are included the day they go live.
 5. Claude (Haiku, fast enough for Telegram) writes a short answer from those results and passages, with at most
-   one link. If Claude is slow or down, the person still gets the calculator's result and a "try again" note.
+   one link. If Claude is slow or not working, the bot answers from the site itself: the calculator's results
+   for birthdays and birth years, the site's own day-luck wording, or the best matching passage with its link.
 
 The chat remembers the birthdays it was given, the last 4 questions and answers, and a daily count (40 questions
 per person per day) in Netlify Blobs (`telegram-bot` store). `/reset` deletes them. Message text is not logged.

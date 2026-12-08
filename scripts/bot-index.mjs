@@ -31,6 +31,8 @@ function pageText(html) {
   let h = main
     .replace(/<(script|style|svg|noscript|template|iframe|form|button|select)\b[\s\S]*?<\/\1>/gi, " ")
     .replace(/<div class="mbs-ad[\s\S]*?<\/div>/gi, " ")
+    .replace(/<aside\b[\s\S]*?<\/aside>/gi, " ")                                   // "What's next?" boxes
+    .replace(/<(section|div) class="mbs-rel[\s\S]*?<\/\1>/gi, " ")                 // related-article cards
     .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/<(figcaption)\b[\s\S]*?<\/\1>/gi, " ");
   // headings become markers so passages keep their section title
