@@ -296,8 +296,9 @@ export function searchSite(index, query, lang = "en", k = 5) {
     });
   });
   const N = docs.length, K1 = 1.2, B = 0.75, scores = new Map();
-  terms.forEach((t, ti) => {
-    if (!df[ti] || df[ti] > N * 0.5) return;                                       // ignore words found almost everywhere
+  const rare = terms.some((t, ti) => df[ti] && df[ti] <= N * 0.5);                // words found almost everywhere count only
+  terms.forEach((t, ti) => {                                                       // when the question has nothing rarer
+    if (!df[ti] || (rare && df[ti] > N * 0.5)) return;
     const idf = Math.log(1 + (N - df[ti] + 0.5) / (df[ti] + 0.5));
     for (const [di, c] of tf[ti]) {
       const len = docs[di].norm.length / index.avg;
@@ -421,17 +422,44 @@ export const TEXT = {
   busy: { en: "Sorry, I couldn't finish my answer just now. 🙏 Please send your question again in a minute, or visit https://mybirthsign.com", km: "សូមអភ័យទោស ខ្ញុំមិនអាចឆ្លើយបានទាន់ពេលនេះទេ។ 🙏 សូមផ្ញើសំណួររបស់អ្នកម្ដងទៀតក្នុងរយៈពេលមួយនាទី ឬចូលមើល https://mybirthsign.com/km/", zh: "抱歉，我刚才没能完成回答。🙏 请过一分钟再发一次问题，或访问 https://mybirthsign.com/zh/" },
 };
 
-// When Claude can't answer in time, still give the calculator's result for a birthday.
-export function fallbackReply(lang, z1) {
-  const L = TEXT.busy[lang] ? lang : "en";
-  if (!z1) return TEXT.busy[L];
-  const e = EMOJI[z1.animal] || "✨";
-  const line = L === "km"
-    ? `${e} រាសីចិនរបស់អ្នក (គណនាដោយ ផ្កាយកំណើត)៖ ឆ្នាំ${KM_ANIMAL[z1.animal]} ធាតុ${KM_ELEMENT[z1.element]} សត្វ${KM_COMMON[z1.animal]} ឆ្នាំរាសី ${z1.zodiacYear}។\nមើលលម្អិត៖ ${SITE}/km/checker`
-    : L === "zh"
-      ? `${e} 你的生肖（MyBirthSign 计算）：${ZH_ELEMENT[z1.element]}${ZH_ANIMAL[z1.animal]}，生肖年 ${z1.zodiacYear}。\n详情：${SITE}/zh/checker`
-      : `${e} Your Chinese zodiac (from the MyBirthSign calculator): ${z1.element} ${z1.animal} (${z1.yinYang}), zodiac year ${z1.zodiacYear}.\nMore: ${SITE}/checker`;
-  return line + "\n\n" + TEXT.busy[L];
+// The website's own wording for a day's luck (js/i18n.js today_luck_verdict_*).
+const VERDICT = {
+  en: { great: "Overall: a great day for you — good timing to act. ✨", good: "Overall: a good day — lean into it.", ordinary: "Overall: an ordinary day — steady as it goes.", caution: "Overall: take it easy today and avoid big decisions if you can." },
+  km: { great: "សរុប៖ ជាថ្ងៃដ៏ល្អប្រសើរសម្រាប់អ្នក — ជាពេលវេលាល្អសម្រាប់សកម្មភាព។ ✨", good: "សរុប៖ ជាថ្ងៃល្អ — ត្រូវប្រើឱកាសនេះ។", ordinary: "សរុប៖ ជាថ្ងៃធម្មតា — បន្តទៅមុខដោយនឹងនរ។", caution: "សរុប៖ ថ្ងៃនេះគួរធ្វើអ្វីៗដោយធម្មតា និងជៀសវាងការសម្រេចចិត្តធំៗបើអាចធ្វើបាន។" },
+  zh: { great: "总体：今天对你来说是大吉的一天——适合行动。✨", good: "总体：今天是好日子——好好把握。", ordinary: "总体：今天是平常的一天——稳稳地过。", caution: "总体：今天放轻松一些，尽量避免做重大决定。" },
+};
+const signName = (L, z) => L === "km" ? `ឆ្នាំ${KM_ANIMAL[z.animal]} ធាតុ${KM_ELEMENT[z.element]} សត្វ${KM_COMMON[z.animal]}` : L === "zh" ? `${ZH_ELEMENT[z.element]}${ZH_ANIMAL[z.animal]}` : `${z.element} ${z.animal} (${z.yinYang})`;
+const animalName = (L, a) => L === "km" ? `ឆ្នាំ${KM_ANIMAL[a]}` : L === "zh" ? `属${ZH_ANIMAL[a]}` : `the ${a}`;
+const page = (L, p) => SITE + (L === "en" ? "" : "/" + L) + p;
+
+// When the AI can't answer (slow, or the key is not working), answer from the website itself: the calculator's
+// results for birthdays, today's luck rule for an animal, or the best matching passage of the site.
+export function fallbackReply(lang, { z1 = null, z2 = null, S = {}, r = {}, passages = [], today = phnomPenhToday() } = {}) {
+  const L = TEXT.busy[lang] ? lang : "en", E = getEngine(), out = [];
+  if (z1) {
+    out.push(`${EMOJI[z1.animal] || "✨"} ` + (L === "km" ? `រាសីចិនរបស់អ្នក (គណនាដោយ ផ្កាយកំណើត)៖ ${signName(L, z1)} ឆ្នាំរាសី ${z1.zodiacYear}។`
+      : L === "zh" ? `你的生肖（MyBirthSign 计算）：${signName(L, z1)}，生肖年 ${z1.zodiacYear}。` : `Your Chinese zodiac (from the MyBirthSign calculator): ${signName(L, z1)}, zodiac year ${z1.zodiacYear}.`));
+    if (z2) out.push(`${EMOJI[z2.animal] || "✨"} ` + (L === "km" ? `ដៃគូរបស់អ្នក៖ ${signName(L, z2)} ឆ្នាំរាសី ${z2.zodiacYear}។` : L === "zh" ? `对方：${signName(L, z2)}，生肖年 ${z2.zodiacYear}。` : `Your partner: ${signName(L, z2)}, zodiac year ${z2.zodiacYear}.`));
+    const lv = z2 && E && S.topic !== "business" && S.topic !== "wedding" && E.love(S.dob, S.partner);
+    const bz = z2 && E && S.topic === "business" && E.business(S.dob, S.partner);
+    if (lv) out.push("❤️ " + (L === "km" ? `ភាពត្រូវគ្នាក្នុងស្នេហា៖ ${lv.overall}% (ស្នេហា ${lv.scores.love}%, ការប្រាស្រ័យទាក់ទង ${lv.scores.communication}%, ការទុកចិត្ត ${lv.scores.trust}%)។`
+      : L === "zh" ? `爱情配对：${lv.overall}%（爱情 ${lv.scores.love}%，沟通 ${lv.scores.communication}%，信任 ${lv.scores.trust}%）。` : `Love match: ${lv.overall}% overall, ${lv.level} (love ${lv.scores.love}%, communication ${lv.scores.communication}%, trust ${lv.scores.trust}%).`));
+    if (bz) out.push("🤝 " + (L === "km" ? `ភាពជាដៃគូជំនួញ៖ ${bz.overall}%។` : L === "zh" ? `事业配对：${bz.overall}%。` : `Business match: ${bz.overall}% overall. Strongest: ${bz.strongest.join(", ")}. Weakest: ${bz.weakest.join(", ")}.`));
+    out.push((L === "km" ? "មើលលម្អិត៖ " : L === "zh" ? "详情：" : "More: ") + page(L, z2 ? (bz ? "/business-partner" : "/compatibility") : "/checker"));
+    return out.join("\n");
+  }
+  const animals = [...new Set([S.selfAnimal, ...(r.animals || [])].filter(Boolean))].slice(0, 2);
+  if ((r.today || r.luck) && animals.length && E) {
+    animals.forEach((a) => { const d = E.dailyLuck(today, a); if (d) out.push(`${EMOJI[a]} ${L === "km" ? "ថ្ងៃនេះ" : L === "zh" ? "今天" : "Today"} (${dmy(today)}), ${animalName(L, a)}: ${VERDICT[L][d.tier]}`); });
+    if (out.length) { out.push((L === "km" ? "សំណាងប្រចាំថ្ងៃ៖ " : L === "zh" ? "每日运势：" : "Daily fortune: ") + page(L, "/blog")); return out.join("\n"); }
+  }
+  const p = passages[0];
+  if (p) {
+    const text = p.text.length > 700 ? p.text.slice(0, 700).replace(/\s+\S*$/, "") + " …" : p.text;
+    const head = p.head && p.head !== p.title ? `${p.title} — ${p.head}` : p.title;
+    return (L === "km" ? `📖 ពី ផ្កាយកំណើត — ${head}\n\n${text}\n\nអានបន្ថែម៖ ${p.url}` : L === "zh" ? `📖 来自 MyBirthSign —《${head}》\n\n${text}\n\n阅读更多：${p.url}` : `📖 From MyBirthSign — ${head}\n\n${text}\n\nRead more: ${p.url}`);
+  }
+  return TEXT.start[L];                                                     // what the bot can do
 }
 
 // ------------------------------------------------------------------ one answer
@@ -443,6 +471,7 @@ export async function answer({ text, state = {}, langHint = "en", ai, siteIndex,
   const r = { ...readMessage(text, today), raw: text };
   const S = updateState({ ...state, lang }, r);
   const { lines: facts, z1 } = factsFor(S, r, daily, lang, today);
+  const factsZ2 = (st) => { const E = getEngine(); return st.partner && E ? E.zodiac(st.partner) : null; };
   const history = Array.isArray(S.history) ? S.history.slice(-8) : [];
   const lastUser = [...history].reverse().find((m) => m.role === "user");
   const query = text.length < 40 && lastUser ? lastUser.content + " " + text : text;
@@ -453,7 +482,7 @@ export async function answer({ text, state = {}, langHint = "en", ai, siteIndex,
   if (messages.length && messages[messages.length - 1].role === "user") messages[messages.length - 1].content += "\n" + text; else messages.push({ role: "user", content: text });
   let reply = "", usedAI = false;
   try { reply = tidy(await ai(promptFor(facts, passages), messages)); usedAI = !!reply; } catch (e) { console.error("telegram-bot: AI failed", e && (e.code || e.name || e.message)); }
-  if (!reply) reply = fallbackReply(lang, z1);
+  if (!reply) reply = fallbackReply(lang, { z1, z2: factsZ2(S), S, r, passages, today });
   S.history = [...history, { role: "user", content: text.slice(0, 600) }, { role: "assistant", content: reply.slice(0, 900) }].slice(-8);
   return { reply, state: S, lang, facts, passages: passages.map((p) => p.url + (p.head ? " | " + p.head : "")), usedAI, ms: Date.now() - t0 };
 }

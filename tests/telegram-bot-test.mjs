@@ -93,7 +93,20 @@ await t("AI down: the calculator result still goes out", async () => {
 });
 await t("language", () => { assert.equal(detectLang("សួស្តី"), "km"); assert.equal(detectLang("你好"), "zh"); assert.equal(detectLang("hi"), "en"); assert.equal(detectLang("05/05/1990", "km"), "km"); });
 await t("tidy", () => assert.equal(tidy("## Title\n**bold** [page](https://mybirthsign.com/x)"), "Title\nbold page: https://mybirthsign.com/x"));
-await t("fallback without a sign", () => assert.ok(fallbackReply("zh", null).includes("抱歉")));
+await t("fallback with nothing to go on shows what the bot can do", () => assert.ok(fallbackReply("zh", {}).includes("05/05/1990")));
+await t("fallback answers from the site", async () => {
+  const a = await answer({ text: "Why do Khmer weddings wait until after Buddhist Lent?", ai: async () => { throw new Error("401"); }, siteIndex: idx, daily: null, today: TODAY });
+  assert.ok(a.reply.startsWith("📖 From MyBirthSign") && a.reply.includes("https://mybirthsign.com/blog/khmer-weddings-after-buddhist-lent"), a.reply);
+});
+await t("fallback gives the love match from the calculator", async () => {
+  const a = await answer({ text: "Me 05/05/1990 and my wife 21/07/1992. Are we a good love match?", ai: async () => { throw new Error("401"); }, siteIndex: idx, daily: null, today: TODAY });
+  const lv = E.love("1990-05-05", "1992-07-21");
+  assert.ok(a.reply.includes(`Love match: ${lv.overall}%`) && a.reply.includes("/compatibility"), a.reply);
+});
+await t("fallback for today's luck uses the site's wording", async () => {
+  const a = await answer({ text: "ថ្ងៃនេះ ឆ្នាំខាល មានសំណាងទេ?", ai: async () => { throw new Error("401"); }, siteIndex: idx, daily: null, today: TODAY });
+  assert.ok(a.reply.includes("សរុប៖") && a.reply.includes("/km/blog"), a.reply);
+});
 
 console.log(`telegram-bot-test: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
