@@ -4,12 +4,13 @@
   edge_functions = "netlify/edge-functions"
   # One language per address: scripts/build-site.mjs writes dist/ with English at /page, Khmer at /km/page (no ads,
   # Khmer is not an AdSense language) and Chinese at /zh/page. The repo files themselves stay multi-language.
-  command = "node scripts/build-site.mjs"
+  # then scripts/bot-index.mjs writes dist/data/bot/site-index.json, the site text the Telegram bot answers from
+  command = "node scripts/build-site.mjs && node scripts/bot-index.mjs"
   publish = "dist"
 
 [functions]
   node_bundler = "esbuild"
-  # site calculation files bundled with functions (used by the parked Kru Toch chat; harmless otherwise)
+  # site calculation files bundled with functions (used by the Telegram bot, netlify/functions/telegram-bot/)
   included_files = ["js/zodiac-data.js", "js/business-data.js", "js/mbs-engine.js", "data/daily/latest.json"]
 
 # Canonical host: send www (and plain http) to https://mybirthsign.com with a permanent redirect.

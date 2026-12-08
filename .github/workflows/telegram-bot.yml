@@ -1,0 +1,63 @@
+# The MyBirthSign Telegram bot (netlify/functions/telegram-bot/). Run it from GitHub: Actions > Telegram bot >
+# Run workflow.
+#   setup    connects the bot to the website (webhook) and sets its commands and description. Run once after
+#            the first deploy, or again if the bot stops answering.
+#   status   shows the bot's name and link, whether it is connected, and its last error.
+#   test     asks the live bot one question; the answer is printed here and nothing is sent to Telegram.
+#   test-set asks a fixed set of questions (English, Khmer, Chinese) the same way.
+# The website accepts these only from this repository's main branch (a GitHub sign-in token), so there is no
+# password to keep.
+name: Telegram bot
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "What to do"
+        type: choice
+        options: [status, setup, test, test-set]
+        default: status
+      question:
+        description: "For test: the question"
+        required: false
+        default: "My birthday is 05/05/1990. What is my Chinese zodiac sign?"
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Talk to the live bot
+        env:
+          ACTION: ${{ inputs.action }}
+          QUESTION: ${{ inputs.question }}
+        run: |
+          set -euo pipefail
+          token() { curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=mybirthsign-telegram-bot" | jq -r .value; }
+          URL="https://mybirthsign.com/api/telegram-bot"
+          ask() {
+            echo "=================================================================="
+            echo "Q: $1"
+            jq -n --arg t "$1" '{text: $t}' \
+              | curl -sS -m 30 -X POST -H "Authorization: Bearer $(token)" -H "content-type: application/json" --data-binary @- "$URL?action=test" > reply.json
+            jq -r '"A (\(.lang), AI: \(.usedAI), \(.ms) ms, \(.model)):\n\(.reply)\n\nsite passages used:\n\(.passages | join("\n"))\n\nverified results given to the AI:\n\(.facts | join("\n"))"' reply.json || cat reply.json
+          }
+          case "$ACTION" in
+            status|setup)
+              curl -sS -m 40 -H "Authorization: Bearer $(token)" "$URL?action=$ACTION" | tee reply.json
+              echo; jq -e 'has("error") | not' reply.json > /dev/null ;;
+            test) ask "$QUESTION" ;;
+            test-set)
+              ask "My birthday is 05/05/1990. What is my Chinese zodiac sign?"
+              ask "ខ្ញុំកើតថ្ងៃទី 21/07/1992 តើខ្ញុំឆ្នាំអ្វី?"
+              ask "我1995年8月15日出生，我属什么？"
+              ask "Me 05/05/1990 and my wife 21/07/1992. Are we a good love match?"
+              ask "Why do Khmer weddings wait until after Buddhist Lent?"
+              ask "តើបុណ្យភ្ជុំបិណ្ឌ ជាអ្វី?"
+              ask "Is today lucky for the Tiger?"
+              ask "What's the weather in Phnom Penh today?" ;;
+          esac
