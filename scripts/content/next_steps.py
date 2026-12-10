@@ -13,6 +13,11 @@ CSS = (".next-steps{margin:34px 0;padding:20px 20px 22px;border:1px solid #7e673
        ".festival-article .next-steps a.ns-btn:hover{filter:brightness(1.08)}")
 
 def box(lang):
+    if lang == "zh":
+        return ('<aside class="next-steps" aria-label="下一步"><h2>接下来看看</h2><p>想知道你自己的生肖和今天的运势吗？</p><div class="ns-row">'
+                '<a class="ns-btn" href="../checker">🔮 查询你的生肖</a>'
+                '<a class="ns-btn" href="../today">✨ 今日运势</a>'
+                '<a class="ns-btn ns-alt" href="../compatibility.html">💞 测试爱情配对</a></div></aside>')
     if lang == "km":
         return ('<aside class="next-steps" aria-label="បន្ទាប់"><h2>បន្តទៀត</h2><p>ចង់ដឹងពីរាសី និងសំណាងរបស់អ្នកថ្ងៃនេះទេ?</p><div class="ns-row">'
                 '<a class="ns-btn" href="../checker">🔮 រករាសីរបស់អ្នក</a>'

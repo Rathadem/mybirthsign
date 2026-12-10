@@ -26,6 +26,11 @@ Optional: listing (default true; false = do not add a card to blog.html), note (
   When the spec has no "km" field, the Khmer version is read from scripts/content/km/<slug>.json (same fields), so
   generators that rewrite the English spec (stories, horoscope 2027, year pages) never wipe the translation.
   Check a Khmer file against its English spec with: python3 scripts/content/km-check.py <slug>
+  zh: an optional Chinese (Simplified) version, the same fields as km, read from the spec's "zh" field or from
+  scripts/content/zh/<slug>.json; the site build publishes it at /zh/blog/<slug> and blog.html lists it in the Chinese
+  "Latest Articles". Check it with: python3 scripts/content/zh-check.py <slug>
+  --keep-order: cards already on blog.html stay where they are (used when only a translation is added); a card that
+  is not there yet still goes to the top of its grid.
 """
 import html, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -36,7 +41,9 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 SITE = "https://mybirthsign.com"
 ADS = "ca-pub-9939402104083173"
 
-spec = json.load(open(sys.argv[1], encoding="utf-8"))
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+KEEP_ORDER = "--keep-order" in sys.argv[1:]
+spec = json.load(open(ARGS[0], encoding="utf-8"))
 e = lambda s: html.escape(s, quote=False).replace('"', "&quot;")   # text and double-quoted attributes
 slug = spec["slug"]
 assert re.fullmatch(r"[a-z0-9-]+", slug), "slug must be lowercase letters, digits and dashes"
@@ -134,11 +141,15 @@ def photo_cls(im):   # "cls": "graphic" for a drawn map or chart that has its ow
     return f' class="{e(im["cls"])}"' if im.get("cls") else ' class="photo"' if im.get("credit") else ""
 
 
-def credit_html(im, km=False):
+def credit_html(im, km=False):   # km: True or "km" for Khmer, "zh" for Chinese
     c = im.get("credit")
     if not c:
         return ""
     a = lambda href, txt, rel="noopener": f'<a href="{e(href)}" target="_blank" rel="{rel}">{e(txt)}</a>' if href else e(txt)
+    if km == "zh":   # the same credit in Chinese (author, licence and source names stay as published)
+        ch = {"shown cropped": "裁剪显示", "cropped": "已裁剪"}.get(c.get("changes", ""), c.get("changes", ""))
+        return (f'<span class="credit">图片：{a(c.get("page"), c["author"])} · {a(c.get("licence_url"), c["licence"], "noopener license")}'
+                f' · 来自 {e(c.get("via", "Wikimedia Commons"))}{" · " + e(ch) if ch else ""}</span>')
     if km:   # the same credit in Khmer (author, licence and source names stay as published)
         ch = {"shown cropped": "បង្ហាញដោយកាត់តម្រឹម", "cropped": "បានកាត់តម្រឹម"}.get(c.get("changes", ""), c.get("changes", ""))
         return (f'<span class="credit">រូបថត៖ {a(c.get("page"), c["author"])} · {a(c.get("licence_url"), c["licence"], "noopener license")}'
@@ -211,44 +222,67 @@ main_html = f"""<p class="eyebrow">{e(spec['eyebrow'])}</p><h1>{e(title)}</h1><p
 <section><h2>Sources and further reading</h2><ul>{sources}</ul>
 {note}</section>
 <p><strong>Explore more:</strong> {related}</p><a class="back" href="{back_href}">← {back_label}</a>"""
-K = spec.get("km")
-if K is None and os.path.exists(os.path.join(HERE, "km", f"{slug}.json")):
-    K = json.load(open(os.path.join(HERE, "km", f"{slug}.json"), encoding="utf-8"))
-if K:
-    def secs(sl):
-        out = []
-        for s in sl:
-            body = "".join(f"<p>{p}</p>" for p in s.get("paras", []))
-            if s.get("list"): body += "<ul>" + "".join(f"<li>{li}</li>" for li in s["list"]) + "</ul>"
-            if s.get("html"): body += s["html"]
-            for p in s.get("after", []): body += f"<p>{p}</p>"
-            if s.get("gallery"):
-                body += '<div class="gallery">' + "".join(
-                    f'<figure{photo_cls(im)}><img src="../{im["src"]}" alt="{e(im["alt"])}" width="{im["width"]}" height="{im["height"]}" loading="lazy" decoding="async">'
-                    f'<figcaption>{e(im["caption"])}{credit_html(im, True)}</figcaption></figure>' for im in s["gallery"]) + "</div>"
-            si = s.get("img")
-            for im in (si if isinstance(si, list) else [si] if si else []):
-                body += (f'<figure{photo_cls(im)}><img src="../{im["src"]}" alt="{e(im["alt"])}" width="{im["width"]}" height="{im["height"]}" loading="lazy" decoding="async">'
-                         f'<figcaption>{e(im["caption"])}{credit_html(im, True)}</figcaption></figure>')
-            out.append(f"<section><h2>{e(s['h2'])}</h2>\n{body}</section>")
-        return chr(10).join(out)
-    kimg = K.get("image")
-    kcls = ' class="fx"' if FX else photo_cls(kimg) if kimg else ""
-    kfig = (f'<figure{kcls}><img src="../{kimg["src"]}" alt="{e(kimg["alt"])}" width="{kimg["width"]}" height="{kimg["height"]}" decoding="async">'
+LOC = {   # the page's fixed words in each translation
+    "km": {"attr": ' lang="km"', "pub": "ចុះផ្សាយ", "by": "ដោយ", "faq": "សំណួរដែលគេសួរញឹកញាប់", "src": "ប្រភព និងឯកសារអានបន្ថែម",
+           "more": "អានបន្ថែម៖", "back": ["ត្រឡប់ទៅប្លុក MyBirthSign", "../blog.html"], "read": "អានអត្ថបទ →",
+           "date": lambda d: f"{d.day:02d}/{d.month:02d}/{d.year}"},
+    "zh": {"attr": ' lang="zh-Hans"', "pub": "发布于", "by": "作者", "faq": "常见问题", "src": "资料来源与延伸阅读",
+           "more": "延伸阅读：", "back": ["返回 MyBirthSign 博客", "../blog.html"], "read": "阅读文章 →",
+           "date": lambda d: f"{d.year}年{d.month}月{d.day}日"},
+}
+
+
+def load_version(lang):   # the spec's own field, else scripts/content/<lang>/<slug>.json
+    X = spec.get(lang)
+    if X is None and os.path.exists(os.path.join(HERE, lang, f"{slug}.json")):
+        X = json.load(open(os.path.join(HERE, lang, f"{slug}.json"), encoding="utf-8"))
+    return X
+
+
+def secs(sl, lang):
+    out = []
+    for s in sl:
+        body = "".join(f"<p>{p}</p>" for p in s.get("paras", []))
+        if s.get("list"): body += "<ul>" + "".join(f"<li>{li}</li>" for li in s["list"]) + "</ul>"
+        if s.get("html"): body += s["html"]
+        for p in s.get("after", []): body += f"<p>{p}</p>"
+        if s.get("gallery"):
+            body += '<div class="gallery">' + "".join(
+                f'<figure{photo_cls(im)}><img src="../{im["src"]}" alt="{e(im["alt"])}" width="{im["width"]}" height="{im["height"]}" loading="lazy" decoding="async">'
+                f'<figcaption>{e(im["caption"])}{credit_html(im, lang)}</figcaption></figure>' for im in s["gallery"]) + "</div>"
+        si = s.get("img")
+        for im in (si if isinstance(si, list) else [si] if si else []):
+            body += (f'<figure{photo_cls(im)}><img src="../{im["src"]}" alt="{e(im["alt"])}" width="{im["width"]}" height="{im["height"]}" loading="lazy" decoding="async">'
+                     f'<figcaption>{e(im["caption"])}{credit_html(im, lang)}</figcaption></figure>')
+        out.append(f"<section><h2>{e(s['h2'])}</h2>\n{body}</section>")
+    return chr(10).join(out)
+
+
+def version_html(X, lang):
+    L = LOC[lang]
+    ximg = X.get("image")
+    xcls = ' class="fx"' if FX else photo_cls(ximg) if ximg else ""
+    xfig = (f'<figure{xcls}><img src="../{ximg["src"]}" alt="{e(ximg["alt"])}" width="{ximg["width"]}" height="{ximg["height"]}" decoding="async">'
             + (f'<span class="fx-layer fx-{FX}" aria-hidden="true">{dots}</span>' if FX else "")
-            + f'<figcaption>{e(kimg["caption"])}{credit_html(kimg, True)}</figcaption></figure>{video}') if kimg else video
-    kpub = date.fromisoformat(K["published"])
-    assert len(K["source_notes"]) == len(spec["sources"]), "km.source_notes needs one note per source"
-    ksrc = "".join(f'<li><a href="{e(u)}" target="_blank" rel="noopener">{e(t)}</a> — {e(n)}</li>' for (t, u, _), n in zip(spec["sources"], K["source_notes"]))
-    kback = K.get("back", ["ត្រឡប់ទៅប្លុក MyBirthSign", "../blog.html"])
-    main_km = f"""<p class="eyebrow">{e(K['eyebrow'])}</p><h1>{e(K['title'])}</h1><p class="lead">{K['lead']}</p><p class="meta">ចុះផ្សាយ <time datetime="{K['published']}">{kpub.day:02d}/{kpub.month:02d}/{kpub.year}</time> · ដោយ <a href="../about">Ratha</a>, MyBirthSign</p><div class="facts">{"".join(f'<div class="fact"><strong>{e(k)}</strong>{e(v)}</div>' for k, v in K["facts"])}</div>{kfig}
-{secs(K["sections"])}
-{next_box("km")}
-<section><h2>សំណួរដែលគេសួរញឹកញាប់</h2>{"".join(f"<h3>{e(q)}</h3><p>{a}</p>" for q, a in K["faq"])}</section>
-<section><h2>ប្រភព និងឯកសារអានបន្ថែម</h2><ul>{ksrc}</ul>
-{f'<p class="note">{K["note"]}</p>' if K.get("note") else ""}</section>
-<p><strong>អានបន្ថែម៖</strong> {" · ".join(f'<a href="{e(h)}">{e(l)}</a>' for l, h in K["related"])}</p><a class="back" href="{kback[1]}">← {kback[0]}</a>"""
-    main_html = f'<div data-lang-content="en">{main_html}</div>\n<div data-lang-content="km" lang="km">{main_km}</div>'
+            + f'<figcaption>{e(ximg["caption"])}{credit_html(ximg, lang)}</figcaption></figure>{video}') if ximg else video
+    xpub = date.fromisoformat(X["published"])
+    assert len(X["source_notes"]) == len(spec["sources"]), f"{lang}.source_notes needs one note per source"
+    xsrc = "".join(f'<li><a href="{e(u)}" target="_blank" rel="noopener">{e(t)}</a> — {e(n)}</li>' for (t, u, _), n in zip(spec["sources"], X["source_notes"]))
+    xback = X.get("back", L["back"])
+    return f"""<p class="eyebrow">{e(X['eyebrow'])}</p><h1>{e(X['title'])}</h1><p class="lead">{X['lead']}</p><p class="meta">{L['pub']} <time datetime="{X['published']}">{L['date'](xpub)}</time> · {L['by']} <a href="../about">Ratha</a>, MyBirthSign</p><div class="facts">{"".join(f'<div class="fact"><strong>{e(k)}</strong>{e(v)}</div>' for k, v in X["facts"])}</div>{xfig}
+{secs(X["sections"], lang)}
+{next_box(lang)}
+<section><h2>{L['faq']}</h2>{"".join(f"<h3>{e(q)}</h3><p>{a}</p>" for q, a in X["faq"])}</section>
+<section><h2>{L['src']}</h2><ul>{xsrc}</ul>
+{f'<p class="note">{X["note"]}</p>' if X.get("note") else ""}</section>
+<p><strong>{L['more']}</strong> {" · ".join(f'<a href="{e(h)}">{e(l)}</a>' for l, h in X["related"])}</p><a class="back" href="{xback[1]}">← {xback[0]}</a>"""
+
+
+V = {lang: load_version(lang) for lang in ("km", "zh")}
+V = {lang: X for lang, X in V.items() if X}
+K = V.get("km")
+if V:
+    main_html = "\n".join([f'<div data-lang-content="en">{main_html}</div>'] + [f'<div data-lang-content="{lang}"{LOC[lang]["attr"]}>{version_html(X, lang)}</div>' for lang, X in V.items()])
 
 page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -277,22 +311,29 @@ bp = os.path.join(ROOT, "blog.html")
 b = open(bp, encoding="utf-8").read()
 card_img = img["src"] if img else "images/guides/cambodian-holidays-card.webp"
 card_alt = img["alt"] if img else "Cambodian holidays"
+
+
+def put_card(b, grid_id, card, what):
+    m = re.search(rf'(<section class="bv2-section bv2-latest-section" id="{grid_id}">.*?<div class="bv2-latest-grid">\n)(.*?)(  </div>\n</section>)', b, re.S)
+    assert m, f"{what} latest-articles grid not found in blog.html"
+    old = re.compile(rf'[ \t]*<a class="bv2-latest-card" href="blog/{re.escape(slug)}\.html">.*?</a>\n', re.S)
+    if KEEP_ORDER and old.search(m.group(2)):   # translation added: the card stays where it is
+        grid = old.sub(lambda _: card, m.group(2), count=1)
+        return b[:m.start(2)] + grid + b[m.end(2):]
+    grid = old.sub("", m.group(2))
+    return b[:m.start(2)] + card + grid + b[m.end(2):]
+
+
 card = (f'    <a class="bv2-latest-card" href="blog/{slug}.html"><img src="{card_img}" alt="{e(card_alt)}" loading="lazy" width="440" height="260">'
         f'<div class="bv2-latest-body"><p class="bv2-latest-kicker">{e(spec["kicker"])}</p><h3>{e(title)}</h3><p>{e(spec["card_text"])}</p>'
         f'<span class="bv2-latest-read">Read article →</span></div></a>\n')
-m = re.search(r'(<section class="bv2-section bv2-latest-section" id="latest-articles-en">.*?<div class="bv2-latest-grid">\n)(.*?)(  </div>\n</section>)', b, re.S)
-assert m, "English latest-articles grid not found in blog.html"
-grid = re.sub(rf'[ \t]*<a class="bv2-latest-card" href="blog/{re.escape(slug)}\.html">.*?</a>\n', "", m.group(2), flags=re.S)
-b = b[:m.start(2)] + card + grid + b[m.end(2):]
-if K:
-    ki = K.get("image") or img
-    kcard = (f'    <a class="bv2-latest-card" href="blog/{slug}.html"><img src="{ki["src"] if ki else card_img}" alt="{e(ki["alt"] if ki else card_alt)}" loading="lazy" width="440" height="260">'
-             f'<div class="bv2-latest-body"><p class="bv2-latest-kicker">{e(K["kicker"])}</p><h3>{e(K["title"])}</h3><p>{e(K["card_text"])}</p>'
-             f'<span class="bv2-latest-read">អានអត្ថបទ →</span></div></a>\n')
-    mk = re.search(r'(<section class="bv2-section bv2-latest-section" id="latest-articles-km">.*?<div class="bv2-latest-grid">\n)(.*?)(  </div>\n</section>)', b, re.S)
-    assert mk, "Khmer latest-articles grid not found in blog.html"
-    gk = re.sub(rf'[ \t]*<a class="bv2-latest-card" href="blog/{re.escape(slug)}\.html">.*?</a>\n', "", mk.group(2), flags=re.S)
-    b = b[:mk.start(2)] + kcard + gk + b[mk.end(2):]
+b = put_card(b, "latest-articles-en", card, "English")
+for lang, X in V.items():
+    xi = X.get("image") or img
+    xcard = (f'    <a class="bv2-latest-card" href="blog/{slug}.html"><img src="{xi["src"] if xi else card_img}" alt="{e(xi["alt"] if xi else card_alt)}" loading="lazy" width="440" height="260">'
+             f'<div class="bv2-latest-body"><p class="bv2-latest-kicker">{e(X["kicker"])}</p><h3>{e(X["title"])}</h3><p>{e(X["card_text"])}</p>'
+             f'<span class="bv2-latest-read">{LOC[lang]["read"]}</span></div></a>\n')
+    b = put_card(b, f"latest-articles-{lang}", xcard, {"km": "Khmer", "zh": "Chinese"}[lang])
 open(bp, "w", encoding="utf-8").write(b)
 
 # sitemap.xml
