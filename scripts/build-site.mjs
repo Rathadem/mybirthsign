@@ -769,7 +769,14 @@ for (const l of ["km", "zh"]) {
 // The day comes from data/daily/latest.json, which the daily job moves forward at midnight Cambodia time (and that push
 // rebuilds the site); if that page is missing, /today goes to the blog page instead.
 try {
-  const day = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "daily", "latest.json"), "utf8")).date;
+  let day = "";
+  try { day = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "daily", "latest.json"), "utf8")).date || ""; } catch { /* no file: use the pages */ }
+  // latest.json only moves when the day's AI wording passes its checks; when it does not (the AI key stopped working on
+  // 09/11/2026) the day's fortune page is still published with the standard wording, so /today uses the newest fortune page
+  // published up to today (Cambodia time), and never a page made ahead for tomorrow (16/12/2026)
+  const khToday = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
+  const made = fs.readdirSync(path.join(DIST, "blog")).map((f) => (/^daily-fortune-(\d{4}-\d{2}-\d{2})\.html$/.exec(f) || [])[1]).filter((d) => d && d <= khToday).sort();
+  if (made.length && made[made.length - 1] > day) day = made[made.length - 1];
   const ok = /^\d{4}-\d{2}-\d{2}$/.test(day) && fs.existsSync(path.join(DIST, "blog", `daily-fortune-${day}.html`));
   for (const l of LANGS) {
     // /blog/daily-fortune shows today's page under that short address (a rewrite, not a redirect: the address stays)

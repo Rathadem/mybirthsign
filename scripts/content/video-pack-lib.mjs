@@ -567,6 +567,9 @@ const fitsClip = (en, kmT) => enSpoken(en) <= 23 && [...kmFlow(kmT)].length <= 1
 // more words in short scenes: add the first of today's extra sentences that still fits the clip (else keep the line)
 const fuller = ([en, kmT], extras) => { for (const [e, k] of extras) if (fitsClip(`${en} ${e}`, `${kmT} ${k}`)) return [`${en} ${e}`, `${kmT} ${k}`]; return [en, kmT]; };
 export function buildPack(iso, F, forSign, data = null, P = null, edits = null) {
+  // caption and description links go to this day's fortune page in the post's language, tagged with where the post is
+  // (?from=fb Facebook, ?from=yt YouTube) so the website's logs can count the visitors each platform sends (owner's choice, 16/12/2026)
+  const dayUrl = (lang, from) => `https://mybirthsign.com/${lang === "km" ? "km/" : ""}blog/daily-fortune-${iso}?from=${from}`;
   const DEL = dayElement(iso);   // today's element (Wood, Fire, Earth, Metal or Water)
   const POSE = Object.fromEntries(Object.entries(posesFor(iso)).map(([a, m]) => [a, `${m}, as today's ${DEL.el} magic swirls around them: ${DEL.fx}`]));   // today's action move for each sign (a new one every day), with the day's element
   const sign = (a) => F.signs.find((s) => s.animal === a);
@@ -1463,27 +1466,27 @@ Tip: thick bold font, yellow or white with a dark outline, short enough to read 
     "60s": [
       ["Title – English", `${EMO[day]} ${day} Day – Today's Luckiest Sign! | ${D}`],
       ["Title – Khmer", `${EMO[day]} ថ្ងៃឆ្នាំ${dayKm} – ឆ្នាំដែលសំណាងជាងគេថ្ងៃនេះ! | ${D}`],
-      ["Caption – English (Facebook, TikTok)", `${S9.en} ${EMO[day]}🌕\n\nToday, ${D}, is a ${dd.label.en} for the ${day}.\n${factsEn.filter(noNums).map((x) => `✨ ${x}`).join("\n")}\n\nBorn in the Year of the ${day}? Comment ${EMO[day]} below! 👇\nAll 12 signs: https://mybirthsign.com (TikTok: link in bio)\n${DISC_EN}\n\n${tagsEnFb} #fyp #Reels`],
-      ["Caption – Khmer (Facebook, TikTok)", `${S9.km} ${EMO[day]}🌕\n\nថ្ងៃនេះ ${D} ជា${dd.label.km} សម្រាប់ឆ្នាំ${dayKm}។\n${factsKm.filter(noNums).map((x) => `✨ ${x}`).join("\n")}\n\nអ្នកកើតឆ្នាំ${dayKm}មែនទេ? Comment ${EMO[day]} ប្រាប់ផង! 👇\nមើលរាសីទាំង 12៖ https://mybirthsign.com/km/ (TikTok៖ Link នៅក្នុង bio)\n${disclaimer}\n\n${tags} #fyp #Reels`],
+      ["Caption – English (Facebook, TikTok)", `${S9.en} ${EMO[day]}🌕\n\nToday, ${D}, is a ${dd.label.en} for the ${day}.\n${factsEn.filter(noNums).map((x) => `✨ ${x}`).join("\n")}\n\nBorn in the Year of the ${day}? Comment ${EMO[day]} below! 👇\nAll 12 signs: ${dayUrl("en", "fb")} (TikTok: link in bio)\n${DISC_EN}\n\n${tagsEnFb} #fyp #Reels`],
+      ["Caption – Khmer (Facebook, TikTok)", `${S9.km} ${EMO[day]}🌕\n\nថ្ងៃនេះ ${D} ជា${dd.label.km} សម្រាប់ឆ្នាំ${dayKm}។\n${factsKm.filter(noNums).map((x) => `✨ ${x}`).join("\n")}\n\nអ្នកកើតឆ្នាំ${dayKm}មែនទេ? Comment ${EMO[day]} ប្រាប់ផង! 👇\nមើលរាសីទាំង 12៖ ${dayUrl("km", "fb")} (TikTok៖ Link នៅក្នុង bio)\n${disclaimer}\n\n${tags} #fyp #Reels`],
     ],
     "180s": [
       ["Title – English", `${day} Day Fortune – ${D} | Lucky Color, Time & Numbers for the Year of the ${day} ${EMO[day]}`],
       ["Title – Khmer", `ជោគជតាឆ្នាំ${dayKm} – ${D} | ពណ៌ ពេលវេលា និងលេខសំណាង ${EMO[day]}`],
-      ["Description – English", `Today, ${LD}, is ${/^[AEIOU]/.test(day) ? "an" : "a"} ${day} day: a ${dd.label.en} for everyone born in the Year of the ${day}. ${S9.en}\n\n${factsEn.join("\n")}${PI ? `\nLucky days of the week: ${PI.luckyDays.join(" and ")}` : ""}\n\nLucky numbers are for fun only, not a prediction or betting advice.\n\nSee all 12 signs: https://mybirthsign.com\n\n${DISC_EN}\n\n${tagsEn}`],
-      ["Description – Khmer", `ថ្ងៃនេះ ${longDateKm} ជាថ្ងៃឆ្នាំ${dayKm} ដែលជា${dd.label.km} សម្រាប់អ្នកកើតឆ្នាំ${dayKm}។ ${S9.km}\n\n${factsKm.join("\n")}${PK ? `\nថ្ងៃសំណាងប្រចាំសប្ដាហ៍៖ ${PK.luckyDays.join(" និង")}` : ""}\n\n${disclaimerNums}\n\nមើលរាសីទាំង 12៖ https://mybirthsign.com/km/\n\n${disclaimer}\n\n${tags}`],
+      ["Description – English", `Today, ${LD}, is ${/^[AEIOU]/.test(day) ? "an" : "a"} ${day} day: a ${dd.label.en} for everyone born in the Year of the ${day}. ${S9.en}\n\n${factsEn.join("\n")}${PI ? `\nLucky days of the week: ${PI.luckyDays.join(" and ")}` : ""}\n\nLucky numbers are for fun only, not a prediction or betting advice.\n\nSee all 12 signs: ${dayUrl("en", "yt")}\n\n${DISC_EN}\n\n${tagsEn}`],
+      ["Description – Khmer", `ថ្ងៃនេះ ${longDateKm} ជាថ្ងៃឆ្នាំ${dayKm} ដែលជា${dd.label.km} សម្រាប់អ្នកកើតឆ្នាំ${dayKm}។ ${S9.km}\n\n${factsKm.join("\n")}${PK ? `\nថ្ងៃសំណាងប្រចាំសប្ដាហ៍៖ ${PK.luckyDays.join(" និង")}` : ""}\n\n${disclaimerNums}\n\nមើលរាសីទាំង 12៖ ${dayUrl("km", "yt")}\n\n${disclaimer}\n\n${tags}`],
     ],
     long: [
       ["Title – English", `Daily Chinese Zodiac Fortune for All 12 Signs – ${D} | ${day} Day ${EMO[day]}`],
       ["Title – Khmer", `ជោគជតារាសីទាំង 12 ប្រចាំថ្ងៃ – ${D} | ថ្ងៃឆ្នាំ${dayKm} ${EMO[day]}`],
-      ["Description – English", `Your Chinese zodiac fortune for all 12 signs, ${LD}. ${summaryEn}\n\nChapters:\n${longChapters.map(([t, n]) => `${t} ${n.replace(/ \([^)]*\)/, "")}`).join("\n")}\n\nLucky numbers are given for today's lucky signs, for fun only, not betting advice.\n\nSee your sign: https://mybirthsign.com\n\n${DISC_EN}\n\n${tagsEn}`],
-      ["Description – Khmer", `ជោគជតារាសីទាំង 12 សម្រាប់${longDateKm}។ ${summaryKm}\n\nជំពូក៖\n${chapKm.map(([t, n]) => `${t} ${n}`).join("\n")}\n\n${disclaimerNums}\n\nមើលរាសីរបស់អ្នក៖ https://mybirthsign.com/km/\n\n${disclaimer}\n\n${tags}`],
+      ["Description – English", `Your Chinese zodiac fortune for all 12 signs, ${LD}. ${summaryEn}\n\nChapters:\n${longChapters.map(([t, n]) => `${t} ${n.replace(/ \([^)]*\)/, "")}`).join("\n")}\n\nLucky numbers are given for today's lucky signs, for fun only, not betting advice.\n\nSee your sign: ${dayUrl("en", "yt")}\n\n${DISC_EN}\n\n${tagsEn}`],
+      ["Description – Khmer", `ជោគជតារាសីទាំង 12 សម្រាប់${longDateKm}។ ${summaryKm}\n\nជំពូក៖\n${chapKm.map(([t, n]) => `${t} ${n}`).join("\n")}\n\n${disclaimerNums}\n\nមើលរាសីរបស់អ្នក៖ ${dayUrl("km", "yt")}\n\n${disclaimer}\n\n${tags}`],
     ],
   };
   POSTS.story = [
     ["Title – English", `${storyTitle[0]} ${EMO[day]} | Bedtime Story & ${day} Day Fortune – ${D}`],
     ["Title – Khmer", `${storyTitle[1]} ${EMO[day]} | រឿងនិទាន និងជោគជតាថ្ងៃឆ្នាំ${dayKm} – ${D}`],
-    ["Description – English", `On a ${day} day, a little golden ${dl} and ${hn} the ${H.kind[0]} must find three lucky treasures to ${Q.goal[0]} before the full-moon festival. A gentle fantasy story for the whole family, with today's real lucky color, direction, best time and numbers for the Year of the ${day}.\n\nChapters:\n${storyChapters.map(([t, en]) => `${t} ${en}`).join("\n")}\n\n${factsEn.join("\n")}\n\nAn original story by MyBirthSign. Lucky numbers are for fun only.\nSee all 12 signs: https://mybirthsign.com\n\n${DISC_EN}\n\n${tagsEn} #BedtimeStory #KidsStory`],
-    ["Description – Khmer", `នៅថ្ងៃឆ្នាំ${dayKm} ${kA}មាសតូចមួយ និង${H.kind[1]}ឈ្មោះ${hk} ត្រូវស្វែងរករតនសម្បត្តិសំណាងបី ដើម្បី${Q.goal[1]} មុនពិធីបុណ្យព្រះចន្ទពេញវង់។ ជារឿងនិទានគំនូរជីវចលសម្រាប់គ្រួសារទាំងមូល ជាមួយពណ៌សំណាង ទិសសំណាង ពេលល្អ និងលេខសំណាងពិតប្រាកដ សម្រាប់អ្នកកើតឆ្នាំ${dayKm}ថ្ងៃនេះ។\n\nជំពូក៖\n${storyChapters.map(([t, , kmn]) => `${t} ${kmn}`).join("\n")}\n\n${factsKm.join("\n")}\n\nរឿងនិទានដើម ដោយ MyBirthSign។ លេខសំណាងសម្រាប់ការកម្សាន្តប៉ុណ្ណោះ។\nមើលរាសីទាំង 12៖ https://mybirthsign.com/km/\n\n${disclaimer}\n\n${tags} #រឿងនិទាន`],
+    ["Description – English", `On a ${day} day, a little golden ${dl} and ${hn} the ${H.kind[0]} must find three lucky treasures to ${Q.goal[0]} before the full-moon festival. A gentle fantasy story for the whole family, with today's real lucky color, direction, best time and numbers for the Year of the ${day}.\n\nChapters:\n${storyChapters.map(([t, en]) => `${t} ${en}`).join("\n")}\n\n${factsEn.join("\n")}\n\nAn original story by MyBirthSign. Lucky numbers are for fun only.\nSee all 12 signs: ${dayUrl("en", "yt")}\n\n${DISC_EN}\n\n${tagsEn} #BedtimeStory #KidsStory`],
+    ["Description – Khmer", `នៅថ្ងៃឆ្នាំ${dayKm} ${kA}មាសតូចមួយ និង${H.kind[1]}ឈ្មោះ${hk} ត្រូវស្វែងរករតនសម្បត្តិសំណាងបី ដើម្បី${Q.goal[1]} មុនពិធីបុណ្យព្រះចន្ទពេញវង់។ ជារឿងនិទានគំនូរជីវចលសម្រាប់គ្រួសារទាំងមូល ជាមួយពណ៌សំណាង ទិសសំណាង ពេលល្អ និងលេខសំណាងពិតប្រាកដ សម្រាប់អ្នកកើតឆ្នាំ${dayKm}ថ្ងៃនេះ។\n\nជំពូក៖\n${storyChapters.map(([t, , kmn]) => `${t} ${kmn}`).join("\n")}\n\n${factsKm.join("\n")}\n\nរឿងនិទានដើម ដោយ MyBirthSign។ លេខសំណាងសម្រាប់ការកម្សាន្តប៉ុណ្ណោះ។\nមើលរាសីទាំង 12៖ ${dayUrl("km", "yt")}\n\n${disclaimer}\n\n${tags} #រឿងនិទាន`],
   ];
   // ---- "take it easy" video for the day's unlucky sign (the animal that clashes with the day animal): 8 scenes, 80 s.
   // Gentle and reassuring. Uses the site's own daily wording for that sign when it exists, otherwise fixed lines.
@@ -1572,8 +1575,8 @@ Tip: thick bold font, yellow or white with a dark outline, short enough to read 
     POSTS.easy = [
       ["Title – English", `${EMO[c]} ${c}, Take It Easy Today | ${D}`],
       ["Title – Khmer", `${EMO[c]} ឆ្នាំ${ck} ថ្ងៃនេះគួរប្រុងប្រយ័ត្ន | ${D}`],
-      ["Caption – English (Facebook, TikTok)", `Born in the Year of the ${c}? Today, ${D}, is a ${cs.label.en} day for you. 🌙\n\nSome days just don't go to plan, and that's okay. Slow down, be gentle with yourself, and lean on a friend you trust. Slow is still moving forward, and brighter days are on their way. 💛\n\nComment ${EMO[c]} if this is your sign! 👇\nAll 12 signs: https://mybirthsign.com (TikTok: link in bio)\n\n${DISC_EN}\n#ChineseZodiac #DailyHoroscope #YearOfThe${c} #fyp #Reels`],
-      ["Caption – Khmer (Facebook, TikTok)", `អ្នកកើតឆ្នាំ${ck}មែនទេ? ថ្ងៃនេះ ${D} ជា${cs.label.km} សម្រាប់អ្នក។ 🌙\n\nមានថ្ងៃខ្លះ អ្វីៗមិនដើរតាមផែនការ ហើយវាមិនអីទេ។ សូមធ្វើអ្វីៗយឺតៗ មេត្តាចំពោះខ្លួនឯង និងពឹងលើមិត្តដែលអ្នកទុកចិត្ត។ យឺត ក៏នៅតែជាការឈានទៅមុខដែរ ហើយថ្ងៃភ្លឺស្វាង កំពុងមកដល់។ 💛\n\nComment ${EMO[c]} បើនេះជារាសីរបស់អ្នក! 👇\nមើលរាសីទាំង 12៖ https://mybirthsign.com/km/ (TikTok៖ Link នៅក្នុង bio)\n\n${disclaimer}\n#ជោគជតារាសី #រាសីប្រចាំថ្ងៃ #ឆ្នាំ${ck} #fyp #Reels`],
+      ["Caption – English (Facebook, TikTok)", `Born in the Year of the ${c}? Today, ${D}, is a ${cs.label.en} day for you. 🌙\n\nSome days just don't go to plan, and that's okay. Slow down, be gentle with yourself, and lean on a friend you trust. Slow is still moving forward, and brighter days are on their way. 💛\n\nComment ${EMO[c]} if this is your sign! 👇\nAll 12 signs: ${dayUrl("en", "fb")} (TikTok: link in bio)\n\n${DISC_EN}\n#ChineseZodiac #DailyHoroscope #YearOfThe${c} #fyp #Reels`],
+      ["Caption – Khmer (Facebook, TikTok)", `អ្នកកើតឆ្នាំ${ck}មែនទេ? ថ្ងៃនេះ ${D} ជា${cs.label.km} សម្រាប់អ្នក។ 🌙\n\nមានថ្ងៃខ្លះ អ្វីៗមិនដើរតាមផែនការ ហើយវាមិនអីទេ។ សូមធ្វើអ្វីៗយឺតៗ មេត្តាចំពោះខ្លួនឯង និងពឹងលើមិត្តដែលអ្នកទុកចិត្ត។ យឺត ក៏នៅតែជាការឈានទៅមុខដែរ ហើយថ្ងៃភ្លឺស្វាង កំពុងមកដល់។ 💛\n\nComment ${EMO[c]} បើនេះជារាសីរបស់អ្នក! 👇\nមើលរាសីទាំង 12៖ ${dayUrl("km", "fb")} (TikTok៖ Link នៅក្នុង bio)\n\n${disclaimer}\n#ជោគជតារាសី #រាសីប្រចាំថ្ងៃ #ឆ្នាំ${ck} #fyp #Reels`],
     ];
 
     // ---- full daily fortune for YouTube, 8 minutes or longer (YouTube allows mid-roll ads from 8:00):
@@ -1699,8 +1702,8 @@ Tip: thick bold font, yellow or white with a dark outline, short enough to read 
     POSTS.yt8 = [
       ["Title – English", `Chinese Zodiac Fortune ${D}: ${day} Great Day, ${fr.join(" & ")} Lucky, ${c} Take It Easy ${EMO[day]}`],
       ["Title – Khmer", `ជោគជតារាសី ${D}៖ ឆ្នាំ${dayKm}ថ្ងៃល្អខ្លាំង ${fr.map((a) => `ឆ្នាំ${km(a)}`).join(" និង")}ថ្ងៃល្អ ឆ្នាំ${ck}គួរប្រុងប្រយ័ត្ន ${EMO[day]}`],
-      ["Description – English", `Your full Chinese zodiac fortune for ${LD}: the ${day} has a Great Day, the ${list(fr)} have Good Days, and the ${c} should take it easy. Lucky color, best time and direction for all 12 signs.\n\nChapters:\n${ytChapters.map(([tm, n]) => `${tm} ${n}`).join("\n")}\n\nFor the ${day} today:\n${factsEn.join("\n")}\n\nWhich sign are you? Tell us in the comments, and subscribe for your fortune every day.\nLucky numbers are for fun only, not betting advice.\nSee your sign: https://mybirthsign.com\n\n${DISC_EN}\n\n${tagsEn} #YearOfThe${c}`],
-      ["Description – Khmer", `ជោគជតារាសីចិនពេញលេញ សម្រាប់${longDateKm}៖ ឆ្នាំ${dayKm}ថ្ងៃល្អខ្លាំង ${kmList(fr.map((a) => `ឆ្នាំ${km(a)}`))}ថ្ងៃល្អ ហើយឆ្នាំ${ck}គួរធ្វើអ្វីៗយឺតៗ។ ពណ៌ ពេល និងទិសសំណាង សម្រាប់រាសីទាំង 12។\n\nជំពូក៖\n${ytChapters.map(([tm, n]) => `${tm} ${partKm(n)}`).join("\n")}\n\nសម្រាប់ឆ្នាំ${dayKm}ថ្ងៃនេះ៖\n${factsKm.join("\n")}\n\nតើអ្នកកើតឆ្នាំអ្វី? សូមប្រាប់ក្នុងមតិយោបល់ ហើយ subscribe ដើម្បីទទួលជោគជតារៀងរាល់ថ្ងៃ។\n${disclaimerNums}\nមើលរាសីរបស់អ្នក៖ https://mybirthsign.com/km/\n\n${disclaimer}\n\n${tags}`],
+      ["Description – English", `Your full Chinese zodiac fortune for ${LD}: the ${day} has a Great Day, the ${list(fr)} have Good Days, and the ${c} should take it easy. Lucky color, best time and direction for all 12 signs.\n\nChapters:\n${ytChapters.map(([tm, n]) => `${tm} ${n}`).join("\n")}\n\nFor the ${day} today:\n${factsEn.join("\n")}\n\nWhich sign are you? Tell us in the comments, and subscribe for your fortune every day.\nLucky numbers are for fun only, not betting advice.\nSee your sign: ${dayUrl("en", "yt")}\n\n${DISC_EN}\n\n${tagsEn} #YearOfThe${c}`],
+      ["Description – Khmer", `ជោគជតារាសីចិនពេញលេញ សម្រាប់${longDateKm}៖ ឆ្នាំ${dayKm}ថ្ងៃល្អខ្លាំង ${kmList(fr.map((a) => `ឆ្នាំ${km(a)}`))}ថ្ងៃល្អ ហើយឆ្នាំ${ck}គួរធ្វើអ្វីៗយឺតៗ។ ពណ៌ ពេល និងទិសសំណាង សម្រាប់រាសីទាំង 12។\n\nជំពូក៖\n${ytChapters.map(([tm, n]) => `${tm} ${partKm(n)}`).join("\n")}\n\nសម្រាប់ឆ្នាំ${dayKm}ថ្ងៃនេះ៖\n${factsKm.join("\n")}\n\nតើអ្នកកើតឆ្នាំអ្វី? សូមប្រាប់ក្នុងមតិយោបល់ ហើយ subscribe ដើម្បីទទួលជោគជតារៀងរាល់ថ្ងៃ។\n${disclaimerNums}\nមើលរាសីរបស់អ្នក៖ ${dayUrl("km", "yt")}\n\n${disclaimer}\n\n${tags}`],
     ];
   }
   // ---- life-lesson video (the owner's scripts 06–15, 1 Dec 2026): one script a day, in turn, so the channel gets a
@@ -1723,8 +1726,8 @@ Tip: thick bold font, yellow or white with a dark outline, short enough to read 
     POSTS.lesson = [
       ["Title – Khmer", `${LS.emo} ${LS.km} | ${D}`],
       ["Title – English", `${LS.emo} ${LS.en}`],
-      ["Caption – Khmer (Facebook, TikTok)", `${LS.emo} ${LS.km}\n\n${LS.lines.map((x) => x[1]).join("\n")}\n\n💬 តើអ្នកធ្លាប់ជួបរឿងបែបនេះទេ? សរសេរប្រាប់យើង ក្នុងមតិយោបល់។\n🙏 Share ទៅកាន់មនុស្សដែលត្រូវការឮពាក្យនេះ ថ្ងៃនេះ។\n\n#មេរៀនជីវិត #ចិត្តវិទ្យា #MyBirthSign #ពាក្យល្អៗ`],
-      ["Caption – English (Facebook, TikTok)", `${LS.emo} ${LS.en}\n\n${LS.lines.map((x) => x[0]).join("\n")}\n\n💬 Have you been through this? Tell us in the comments.\n🙏 Share it with someone who needs to hear it today.\n\n#LifeLessons #Psychology #MyBirthSign #SelfGrowth`],
+      ["Caption – Khmer (Facebook, TikTok)", `${LS.emo} ${LS.km}\n\n${LS.lines.map((x) => x[1]).join("\n")}\n\n💬 តើអ្នកធ្លាប់ជួបរឿងបែបនេះទេ? សរសេរប្រាប់យើង ក្នុងមតិយោបល់។\n🙏 Share ទៅកាន់មនុស្សដែលត្រូវការឮពាក្យនេះ ថ្ងៃនេះ។\n🔮 ជោគជតារាសីរបស់អ្នកថ្ងៃនេះ៖ ${dayUrl("km", "fb")}\n\n#មេរៀនជីវិត #ចិត្តវិទ្យា #MyBirthSign #ពាក្យល្អៗ`],
+      ["Caption – English (Facebook, TikTok)", `${LS.emo} ${LS.en}\n\n${LS.lines.map((x) => x[0]).join("\n")}\n\n💬 Have you been through this? Tell us in the comments.\n🙏 Share it with someone who needs to hear it today.\n🔮 Your Chinese zodiac fortune today: ${dayUrl("en", "fb")}\n\n#LifeLessons #Psychology #MyBirthSign #SelfGrowth`],
     ];
   }
   VIDEOS.forEach((v) => { v.posts = POSTS[v.id]; });
@@ -1917,10 +1920,10 @@ ${audio("en", false, `Today is ${/^[AEIOU]/.test(day) ? "an" : "a"} ${day} day! 
 Khmer audio (use instead for the Khmer video): ${audio("km", false, kmFlow(`ថ្ងៃនេះជាថ្ងៃឆ្នាំ${dayKm}! ${SYMBOL[day].km}`))}
 
 ### Caption – English
-${SYMBOL[day].en} ${EMO[day]}🌕 Today, ${D}, is a ${sign(day).label.en} for the ${day}. Lucky color: ${sign(day).lucky.color.en}. All 12 signs: https://mybirthsign.com
+${SYMBOL[day].en} ${EMO[day]}🌕 Today, ${D}, is a ${sign(day).label.en} for the ${day}. Lucky color: ${sign(day).lucky.color.en}. All 12 signs: ${dayUrl("en", "fb")}
 
 ### Caption – Khmer
-${SYMBOL[day].km} ${EMO[day]}🌕 ថ្ងៃនេះ ${D} ជា${sign(day).label.km}សម្រាប់ឆ្នាំ${dayKm}។ ពណ៌សំណាង៖ ពណ៌${sign(day).lucky.color.km}។ មើលរាសីទាំង 12៖ https://mybirthsign.com/km/
+${SYMBOL[day].km} ${EMO[day]}🌕 ថ្ងៃនេះ ${D} ជា${sign(day).label.km}សម្រាប់ឆ្នាំ${dayKm}។ ពណ៌សំណាង៖ ពណ៌${sign(day).lucky.color.km}។ មើលរាសីទាំង 12៖ ${dayUrl("km", "fb")}
 
 ${VIDEOS.map(videoMd).join("\n\n")}
 
@@ -2045,7 +2048,7 @@ ${nums.map((n) => numLine(n, `ឆ្នាំ${km(n.a)}`)).join("\n")}
 
 ${disclaimerNums}
 
-មើលរាសីទាំង 12៖ https://mybirthsign.com/km/
+មើលរាសីទាំង 12៖ ${dayUrl("km", "yt")}
 
 ${disclaimer}
 
@@ -2061,7 +2064,7 @@ ${nums.map((n) => numLine(n, n.a)).join("\n")}
 
 Lucky numbers are for fun only, not a prediction or betting advice.
 
-All 12 signs: https://mybirthsign.com
+All 12 signs: ${dayUrl("en", "yt")}
 
 ${DISC_EN}
 
@@ -2075,7 +2078,7 @@ Facebook-safe caption: the lucky numbers are on the website, not in the post, so
 
 ✨ ឆ្នាំសំណាងថ្ងៃនេះ៖ ${lucky.map((a) => `ឆ្នាំ${km(a)} (${sign(a).label.km})`).join(" · ")}
 ${careful.length ? `🌿 គួរប្រុងប្រយ័ត្ន៖ ${careful.map((a) => `ឆ្នាំ${km(a)}`).join(" ")} – គួរសម្រាកឲ្យស្រួលខ្លួន ធ្វើអ្វីៗយឺតៗ និងកុំប្រញាប់ក្នុងការសម្រេចចិត្ត។\n` : ""}
-👉 មើលរាសីទាំង 12 ពណ៌សំណាង និងទិសសំណាង៖ https://mybirthsign.com/km/
+👉 មើលរាសីទាំង 12 ពណ៌សំណាង និងទិសសំណាង៖ ${dayUrl("km", "fb")}
 
 ${disclaimer}
 
@@ -2086,7 +2089,7 @@ ${tags}
 
 ✨ Lucky signs today: ${lucky.map((a) => `${a} (${sign(a).label.en})`).join(" · ")}
 ${careful.length ? `🌿 Take it easy: ${list(careful)} – slow down, rest and don't rush big decisions.\n` : ""}
-👉 All 12 signs, with lucky colors and directions: https://mybirthsign.com
+👉 All 12 signs, with lucky colors and directions: ${dayUrl("en", "fb")}
 
 ${DISC_EN}
 

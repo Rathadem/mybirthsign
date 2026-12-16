@@ -78,7 +78,7 @@ export function buildMessage(date, data) {
   const nums = lucky.map((a) => ({ a, ...luckyDigits.forSign(a, date) }));
   const D = date.split("-").reverse().join("/");
   const day = data.dayAnimal;
-  const enUrl = `${SITE}/blog/daily-fortune-${date}`, kmUrl = `${SITE}/km/blog/daily-fortune-${date}`;
+  const enUrl = `${SITE}/blog/daily-fortune-${date}?from=tg`, kmUrl = `${SITE}/km/blog/daily-fortune-${date}?from=tg`;   // ?from=tg: the site's logs count the visitors Telegram sends (16/12/2026)
   let cal = { km: [], en: [] };
   try { cal = calendarLines(date); } catch (e) { console.error(`telegram-daily: calendar lines skipped: ${e.message}`); }
   const km = [

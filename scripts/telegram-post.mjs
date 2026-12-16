@@ -37,8 +37,9 @@ const D = date.split("-").reverse().join("/");
 const EMO = { Rat: "🐀", Ox: "🐂", Tiger: "🐯", Rabbit: "🐇", Dragon: "🐉", Snake: "🐍", Horse: "🐎", Goat: "🐐", Monkey: "🐒", Rooster: "🐓", Dog: "🐕", Pig: "🐖" };
 const nums = lucky.map((a) => ({ a, ...forSign(a, date) }));
 const yr = (a) => `ឆ្នាំ${sign(a).nameKm}`;
-const enUrl = `https://mybirthsign.com/blog/daily-fortune-${date}`;
-const kmUrl = `https://mybirthsign.com/km/blog/daily-fortune-${date}`;
+// ?from=tg: the site's logs count the visitors Telegram sends (16/12/2026)
+const enUrl = `https://mybirthsign.com/blog/daily-fortune-${date}?from=tg`;
+const kmUrl = `https://mybirthsign.com/km/blog/daily-fortune-${date}?from=tg`;
 
 const km = [
   `🌙 <b>ជោគជតារាសីប្រចាំថ្ងៃ – ${D}</b>`,

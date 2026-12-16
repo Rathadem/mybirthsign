@@ -17,7 +17,7 @@ const join = (a) => (a.length < 2 ? a.join("") : a.slice(0, -1).join(" ") + " áž
 
 // specs: the Khmer card specs in drawing order (the same list telegram-cards.mjs draws), files: the picture of each
 export function facebookFeed(date, specs, files) {
-  const dmy = date.split("-").reverse().join("/"), url = `${SITE}/km/blog/daily-fortune-${date}`;
+  const dmy = date.split("-").reverse().join("/"), url = `${SITE}/km/blog/daily-fortune-${date}?from=fb`;   // ?from=fb: the site's logs count the visitors Facebook sends (16/12/2026)
   const pick = (f) => specs.map((s, i) => [s, files[i]]).filter(([s, file]) => file && f(s));
   const end = `\n\n${DISC}\n\n${TAGS}`;
   const posts = [];
