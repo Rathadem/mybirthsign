@@ -4,10 +4,11 @@
 // /namemeaning and /shopname): baby name ideas, the meaning of a name, and shop / business name ideas, in Khmer,
 // English, Chinese or "Combine" (one meaning, a name for it in each language).
 //
-// Claude writes the answers when a working Anthropic key is set; otherwise (or when Claude is slow, over the daily
-// limit, or its answer fails the checks below) the built-in lists in names-data.mjs answer. Either way the zodiac
-// sign, element and lucky colours/numbers come only from the website's own calculator (js/zodiac-data.js,
-// js/business-data.js, js/mbs-engine.js), never from Claude.
+// An AI writes the answers when its key is set: Google Gemini (GEMINI_API_KEY, Google's free tier; see gemini.mjs),
+// else Claude (an Anthropic key). Otherwise, or when the AI is slow, over the daily limit, or its answer fails the
+// checks below, the built-in lists in names-data.mjs answer. Either way the zodiac sign, element and lucky
+// colours/numbers come only from the website's own calculator (js/zodiac-data.js, js/business-data.js,
+// js/mbs-engine.js), never from the AI.
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
@@ -254,7 +255,7 @@ export function prepare(input, today = phnomPenhToday()) {
   return { req, zodiac, key };
 }
 
-// ------------------------------------------------------------------ Claude
+// ------------------------------------------------------------------ the AI (Gemini or Claude): same prompt, same checks
 const LANG_LABEL = { km: "Khmer", en: "English", zh: "Chinese (simplified characters)", mix: "Combine (one meaning, a name for it in Khmer, English and Chinese)" };
 const UI_LABEL = { en: "English", km: "Khmer (Western digits 0-9, dates dd/mm/yyyy)", zh: "Simplified Chinese" };
 
@@ -313,7 +314,7 @@ function jsonFrom(text) {
   if (a < 0 || b <= a) return null;
   try { return JSON.parse(s.slice(a, b + 1)); } catch { return null; }
 }
-// Claude's reply -> the same shape as the built-in answers, or null when it does not pass
+// the AI's reply -> the same shape as the built-in answers, or null when it does not pass
 export function checkReply(text, req) {
   const j = jsonFrom(text);
   if (!j || typeof j !== "object") return null;
@@ -346,8 +347,9 @@ export function checkReply(text, req) {
 }
 
 // ------------------------------------------------------------------ one answer
-// ai(system, messages) -> Claude's text (or throws). Without ai, or when Claude fails, the built-in lists answer.
-export async function answer(prep, { ai = null, exclude = [] } = {}) {
+// ai(system, messages) -> the AI's text (or throws); aiName ("gemini" or "claude") becomes the answer's source.
+// Without ai, or when the AI fails, the built-in lists answer (source "list").
+export async function answer(prep, { ai = null, aiName = "claude", exclude = [] } = {}) {
   const { req, zodiac } = prep, L = req.ui;
   const base = { ok: true, mode: req.mode, page: req.page, langs: req.langs, zodiac: zodiacInfo(zodiac, L) };
   let out = null, source = "list", aiError = "";
@@ -355,7 +357,7 @@ export async function answer(prep, { ai = null, exclude = [] } = {}) {
     try {
       const text = await ai(systemPrompt(L), [{ role: "user", content: userPrompt(req, zodiac, exclude) }]);
       out = checkReply(text, req);
-      if (out) source = "claude"; else aiError = "bad-reply";
+      if (out) source = aiName; else aiError = "bad-reply";
     } catch (e) { aiError = (e && e.code) || (e && e.name) || "error"; }
   }
   if (!out) out = req.mode === "baby" ? fallbackBaby(req, zodiac) : req.mode === "business" ? fallbackBusiness(req, zodiac) : fallbackMeaning(req, zodiac);

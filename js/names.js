@@ -15,7 +15,7 @@
       colors: "Lucky colours", numbers: "Lucky numbers", guide: function (a) { return "Read the " + a + " guide →"; },
       lang: { km: "Khmer", en: "English", zh: "Chinese", mix: "Combine", other: "" }, gender: { boy: "Boy", girl: "Girl", any: "Boy or girl" },
       also: "Same meaning", origin: "Origin", from: function (o) { return "From " + o; }, meaning: "Meaning", notes: "Also", fit: "Zodiac",
-      claude: "Ideas written by Claude (AI). Please check a name with someone you trust before you use it.", list: "From MyBirthSign's name list.",
+      claude: "Ideas written by Claude (AI). Please check a name with someone you trust before you use it.", gemini: "Ideas written by Google Gemini (AI). Please check a name with someone you trust before you use it.", list: "From MyBirthSign's name list.",
       more: "More names", noMore: "That's all the names for now.", loading: "Finding names…",
       unknown: function (n) { return "We couldn't find a meaning we're sure of for \"" + n + "\". Try another spelling."; },
       none: "No names for this request.",
@@ -27,7 +27,7 @@
       colors: "ពណ៌សំណាង", numbers: "លេខសំណាង", guide: function (a) { return "អានអំពីឆ្នាំ" + a + " →"; },
       lang: { km: "ខ្មែរ", en: "អង់គ្លេស", zh: "ចិន", mix: "បញ្ចូលគ្នា", other: "" }, gender: { boy: "ប្រុស", girl: "ស្រី", any: "ប្រុស ឬស្រី" },
       also: "អត្ថន័យដូចគ្នា", origin: "ប្រភព", from: function (o) { return "មកពីភាសា" + o; }, meaning: "អត្ថន័យ", notes: "ផ្សេងទៀត", fit: "រាសី",
-      claude: "គំនិតឈ្មោះសរសេរដោយ Claude (AI)។ សូមពិនិត្យឈ្មោះជាមួយអ្នកដែលអ្នកទុកចិត្ត មុនពេលប្រើ។", list: "ពីបញ្ជីឈ្មោះរបស់ ផ្កាយកំណើត។",
+      claude: "គំនិតឈ្មោះសរសេរដោយ Claude (AI)។ សូមពិនិត្យឈ្មោះជាមួយអ្នកដែលអ្នកទុកចិត្ត មុនពេលប្រើ។", gemini: "គំនិតឈ្មោះសរសេរដោយ Google Gemini (AI)។ សូមពិនិត្យឈ្មោះជាមួយអ្នកដែលអ្នកទុកចិត្ត មុនពេលប្រើ។", list: "ពីបញ្ជីឈ្មោះរបស់ ផ្កាយកំណើត។",
       more: "ឈ្មោះបន្ថែម", noMore: "នេះជាឈ្មោះទាំងអស់សម្រាប់ពេលនេះ។", loading: "កំពុងស្វែងរកឈ្មោះ…",
       unknown: function (n) { return "យើងរកមិនឃើញអត្ថន័យដែលប្រាកដសម្រាប់ «" + n + "» ទេ។ សូមសាកល្បងអក្ខរាវិរុទ្ធផ្សេង។"; },
       none: "មិនមានឈ្មោះសម្រាប់សំណើនេះទេ។",
@@ -39,7 +39,7 @@
       colors: "幸运色", numbers: "幸运数字", guide: function (a) { return "阅读属" + a + "指南 →"; },
       lang: { km: "高棉语", en: "英文", zh: "中文", mix: "组合", other: "" }, gender: { boy: "男孩", girl: "女孩", any: "男女皆可" },
       also: "同样含义", origin: "来源", from: function (o) { return "源自" + o; }, meaning: "含义", notes: "另外", fit: "生肖",
-      claude: "名字建议由 Claude（人工智能）撰写。使用前请向你信任的人确认。", list: "来自 MyBirthSign 名字库。",
+      claude: "名字建议由 Claude（人工智能）撰写。使用前请向你信任的人确认。", gemini: "名字建议由 Google Gemini（人工智能）撰写。使用前请向你信任的人确认。", list: "来自 MyBirthSign 名字库。",
       more: "更多名字", noMore: "目前就这些名字。", loading: "正在起名…",
       unknown: function (n) { return "我们没有找到\"" + n + "\"可靠的含义。请试试其他写法。"; },
       none: "这次没有合适的名字。",
@@ -159,7 +159,7 @@
     else res.names.forEach(function (n) { shown.push(n.name); grid.appendChild(nameCard(n)); });
     var foot = el("div", "nm-foot");
     if (res.tip) foot.appendChild(el("p", "nm-tip", "💡 " + res.tip));
-    foot.appendChild(el("p", "nm-source", res.source === "claude" ? T.claude : T.list));
+    foot.appendChild(el("p", "nm-source", res.source === "gemini" ? T.gemini : res.source === "claude" ? T.claude : T.list));
     if (res.mode !== "meaning") {
       if (res.more) {
         var b = el("button", "nm-more", T.more, { type: "button" });

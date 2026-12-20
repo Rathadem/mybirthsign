@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { BlobsServer } from "@netlify/blobs/server";
 import { prepare, answer, checkReply, zodiacFor, lookupName, nameInput, toText, parseDate } from "../netlify/lib/names.mjs";
 import { KM_NAMES, EN_NAMES, ZH_NAMES, MIX_NAMES, BIZ } from "../netlify/lib/names-data.mjs";
+import { geminiCaller, MODELS, _resetGemini } from "../netlify/lib/gemini.mjs";
 
 let pass = 0, fail = 0;
 const ok = (c, msg) => { if (c) pass++; else { fail++; console.error("FAIL:", msg); } };
@@ -113,15 +114,50 @@ for (const ui of ["en", "km", "zh"]) for (const langs of [["km"], ["en"], ["zh"]
   ok(/Baby name ideas/.test(t) && /1\. /.test(t) && /names\?from=tg/.test(t) && t.length < 3900, "Telegram text");
 }
 
-// ---------------------------------------------------------------- /api/names (local Blobs server, fake Claude)
+// ---------------------------------------------------------------- Gemini caller (fake Google)
+{
+  const realFetch = globalThis.fetch, seen = [];
+  let mode = "first-missing";
+  globalThis.fetch = async (url, opts) => {
+    seen.push({ url: String(url), headers: opts.headers, body: JSON.parse(opts.body) });
+    if (mode === "bad-key") return new Response('{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT","details":[{"reason":"API_KEY_INVALID"}]}}', { status: 400 });
+    if (mode === "empty") return new Response(JSON.stringify({ candidates: [{ finishReason: "SAFETY", content: { parts: [] } }] }), { status: 200 });
+    if (mode === "first-missing" && String(url).includes(MODELS[0])) return new Response('{"error":{"code":404,"status":"NOT_FOUND"}}', { status: 404 });
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "thinking…", thought: true }, { text: '{"names":[]}' }] } }] }), { status: 200 });
+  };
+  const call = () => geminiCaller({ key: "g-test", deadline: Date.now() + 8000 })("SYS", [{ role: "user", content: "hello" }]);
+  _resetGemini();
+  ok((await call()) === '{"names":[]}', "Gemini: answer text (thought parts left out)");
+  ok(seen.length === 2 && seen[0].url.includes(MODELS[0]) && seen[1].url.includes(MODELS[1]), "Gemini: a missing model is skipped");
+  ok(seen[1].headers["x-goog-api-key"] === "g-test" && !seen[1].url.includes("g-test"), "Gemini: key sent in a header, not the address");
+  ok(seen[1].body.systemInstruction.parts[0].text === "SYS" && seen[1].body.contents[0].role === "user" && !("temperature" in seen[1].body.generationConfig), "Gemini: request shape");
+  seen.length = 0; await call();
+  ok(seen.length === 1 && seen[0].url.includes(MODELS[1]), "Gemini: the working model is remembered");
+  mode = "empty";
+  let code = ""; try { await call(); } catch (e) { code = e.code; }
+  ok(code === "gemini-empty-SAFETY", "Gemini: empty answer -> error");
+  mode = "bad-key"; seen.length = 0;
+  try { await call(); } catch (e) { code = e.code; }
+  ok(code === "gemini-400" && seen.length === 1, "Gemini: invalid key -> error, no other model tried");
+  seen.length = 0; try { await call(); } catch (e) { code = e.code; }
+  ok(code === "key-refused" && seen.length === 0, "Gemini: invalid key not tried again for a while");
+  _resetGemini();
+  globalThis.fetch = realFetch;
+}
+
+// ---------------------------------------------------------------- /api/names (local Blobs server, fake Claude / Gemini)
 {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "names-blobs-")), token = "test-token";
   const server = new BlobsServer({ directory: dir, token, port: 0 });
   const { port } = await server.start();
   process.env.NETLIFY_BLOBS_CONTEXT = Buffer.from(JSON.stringify({ edgeURL: `http://localhost:${port}`, uncachedEdgeURL: `http://localhost:${port}`, token, siteID: "test-site" })).toString("base64");
   const realFetch = globalThis.fetch;
-  let claudeCalls = 0, claudeMode = "ok";
+  let claudeCalls = 0, claudeMode = "ok", geminiCalls = 0;
   globalThis.fetch = async (url, opts) => {
+    if (String(url).startsWith("https://generativelanguage.googleapis.com/")) {
+      geminiCalls++;
+      return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify({ names: [{ name: "វិបុល", roman: "Vibol", lang: "km", gender: "boy", meaning: "abundant", why: "Metal" }], tip: "" }) }] } }] }), { status: 200 });
+    }
     if (String(url).startsWith("https://api.anthropic.com/")) {
       claudeCalls++;
       if (claudeMode === "401") return new Response('{"error":{"type":"authentication_error"}}', { status: 401 });
@@ -158,9 +194,17 @@ for (const ui of ["en", "km", "zh"]) for (const langs of [["km"], ["en"], ["zh"]
   ok(r.json.source === "list" && r.json.meaning.known && claudeCalls === 3, "refused key -> built-in list");
   r = await call({ mode: "meaning", ui: "en", name: "Dara" });
   ok(r.json.source === "list" && claudeCalls === 3, "refused key is not tried again for a while");
+  // Gemini key set -> Gemini answers first
+  geminiCalls = 0;
+  process.env.GEMINI_API_KEY = "g-test-key";
+  r = await call({ mode: "baby", ui: "km", langs: ["km"], date: "1990-05-05", gender: "boy" });
+  ok(r.json.source === "gemini" && r.json.names[0].name === "វិបុល" && geminiCalls === 1 && claudeCalls === 3, "Gemini key -> Gemini, Claude not called");
+  r = await call({ mode: "baby", ui: "km", langs: ["km"], date: "1990-08-01", gender: "boy" });
+  ok(r.json.cached === true && geminiCalls === 1, "Gemini answer saved for the same sign");
   const st = await handler(new Request("https://mybirthsign.com/api/names?status"), ctx);
   const sj = await st.json();
-  ok(sj.ai.keySet === true && !JSON.stringify(sj).includes("sk-test"), "status never shows the key");
+  ok(sj.ai.keySet === true && sj.ai.provider === "gemini" && !JSON.stringify(sj).includes("sk-test") && !JSON.stringify(sj).includes("g-test-key"), "status never shows the keys");
+  delete process.env.GEMINI_API_KEY;
   globalThis.fetch = realFetch;
   await server.stop();
   fs.rmSync(dir, { recursive: true, force: true });

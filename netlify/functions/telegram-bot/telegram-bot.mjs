@@ -22,6 +22,7 @@ import crypto from "node:crypto";
 import { getStore } from "@netlify/blobs";
 import { answer, loadSiteIndex, loadDaily, getEngine, TEXT, detectLang, langFromCode, phnomPenhToday, SITE } from "./core.mjs";
 import { prepare as namesPrepare, answer as namesAnswer, toText as namesText, nameInput } from "../../lib/names.mjs";
+import { geminiCaller } from "../../lib/gemini.mjs";
 
 export const config = { path: "/api/telegram-bot" };
 
@@ -102,7 +103,8 @@ function claudeWith(deadline, maxTokens = 900) {
 }
 
 // ------------------------------------------------------------------ name tools (/babyname, /namemeaning, /shopname)
-// The same tools as https://mybirthsign.com/names (netlify/lib/names.mjs): Claude when the key works, else the built-in lists.
+// The same tools as https://mybirthsign.com/names (netlify/lib/names.mjs): Gemini when GEMINI_API_KEY is set, else Claude
+// when its key works, else the built-in lists.
 const NAME_CMDS = ["babyname", "namemeaning", "shopname", "names"];
 const NAMES_HELP = {
   en: "👶 Name tools (also at https://mybirthsign.com/names):\n\n/babyname 15/08/2027 girl\nBaby name ideas for a birth date or due date. Add boy or girl, and km, en, zh or mix (all three) for the name language, and a family name if you like.\n\n/namemeaning Sokha\nThe meaning of a name (add a birth date to see how it fits the zodiac).\n\n/shopname coffee shop km en\nShop name ideas (add the owner's birth date if you like).",
@@ -115,7 +117,9 @@ async function nameCommand(c, args, L, token, chat, started) {
   const prep = namesPrepare(input);
   if (prep.error) { await send(token, chat, NAMES_HELP[L]); return false; }
   tg(token, "sendChatAction", { chat_id: chat, action: "typing" }, 2000);
-  const res = await namesAnswer(prep, { ai: AI_KEY() ? claudeWith(started + BUDGET_MS, 1100) : null });
+  const gkey = env("GEMINI_API_KEY");
+  const res = await namesAnswer(prep, gkey ? { ai: geminiCaller({ key: gkey, model: env("GEMINI_MODEL"), deadline: started + BUDGET_MS }), aiName: "gemini" }
+    : { ai: AI_KEY() ? claudeWith(started + BUDGET_MS, 1100) : null, aiName: "claude" });
   await send(token, chat, namesText(res, L, `${SITE}/${L === "en" ? "" : L + "/"}names?from=tg`));
   console.log(`telegram-bot: name tool ${prep.req.mode} lang=${L} source=${res.source}${res.aiError ? " aiError=" + res.aiError : ""} in ${Date.now() - started} ms`);
   return true;
