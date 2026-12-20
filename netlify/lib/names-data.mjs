@@ -1,0 +1,178 @@
+// netlify/lib/names-data.mjs
+//
+// The built-in name lists for the name tools (netlify/lib/names.mjs). They answer when Claude cannot (no working
+// key, the daily limit is reached, or Claude is slow), so every meaning here is the commonly given one:
+// Khmer names from their Pali / Sanskrit words, English names from their usual origin, Chinese names from the
+// dictionary meaning of their characters. A name whose meaning is unclear or disputed is left out rather than guessed.
+//
+// el = the five-element theme of the name's MEANING (light/sun → Fire, plants → Wood, land/stability → Earth,
+// gold/gems/victory → Metal, water/moon/wisdom → Water). It is how the tool matches a name to a birth year's element;
+// it is MyBirthSign's own matching by meaning, not a claim about any naming tradition.
+// g = "boy" | "girl" | "any". m = meaning in [English, Khmer, Chinese].
+
+export const KM_NAMES = [
+  ["សុខា", "Sokha", "any", "Earth", ["happiness, well-being", "សេចក្ដីសុខ", "幸福安乐"]],
+  ["តារា", "Dara", "any", "Fire", ["star", "ផ្កាយ", "星星"]],
+  ["ចន្ទា", "Chanda", "girl", "Water", ["moon", "ព្រះចន្ទ", "月亮"]],
+  ["បុប្ផា", "Bopha", "girl", "Wood", ["flower", "ផ្កា", "花"]],
+  ["ពេជ្រ", "Pich", "any", "Metal", ["diamond", "ត្បូងពេជ្រ", "钻石"]],
+  ["វិបុល", "Vibol", "boy", "Earth", ["abundant, plentiful", "ច្រើនបរិបូរ", "丰盛、充足"]],
+  ["សុផល", "Sophal", "boy", "Wood", ["good fruit, good result", "ផលល្អ", "好的果实、好结果"]],
+  ["រតនា", "Rathana", "any", "Metal", ["jewel, treasure", "កែវរតនៈ ទ្រព្យដ៏មានតម្លៃ", "珍宝"]],
+  ["សុវណ្ណ", "Sovann", "any", "Metal", ["gold", "មាស", "黄金"]],
+  ["វណ្ណា", "Vanna", "girl", "Fire", ["colour, fine complexion, beauty", "សម្បុរល្អ ភាពស្រស់ស្អាត", "好气色、美丽"]],
+  ["សុជាតា", "Socheata", "girl", "Earth", ["of good birth, noble", "កើតមកល្អ ថ្លៃថ្នូរ", "出身好、高贵"]],
+  ["មាលា", "Mealea", "girl", "Wood", ["garland of flowers", "កម្រងផ្កា", "花环"]],
+  ["លក្ខិណា", "Leakhena", "girl", "Earth", ["good qualities, fine features", "លក្ខណៈល្អ", "好品质、好相貌"]],
+  ["ចិន្តា", "Chenda", "girl", "Water", ["thought, mind", "គំនិត ចិត្ត", "思想、心灵"]],
+  ["វិសាល", "Visal", "boy", "Earth", ["vast, broad", "ធំទូលាយ", "广阔"]],
+  ["វិចិត្រ", "Vichet", "boy", "Fire", ["beautiful, colourful", "ស្រស់ស្អាត ចម្រុះពណ៌", "美丽多彩"]],
+  ["បញ្ញា", "Panha", "any", "Water", ["wisdom", "ប្រាជ្ញា", "智慧"]],
+  ["វឌ្ឍនា", "Vathana", "any", "Wood", ["growth, progress", "ការរីកចម្រើន", "成长、进步"]],
+  ["ឧត្តម", "Odom", "boy", "Fire", ["excellent, supreme", "ល្អលើសគេ ខ្ពង់ខ្ពស់", "卓越、至上"]],
+  ["សម្បត្តិ", "Sambath", "boy", "Metal", ["wealth, prosperity", "ទ្រព្យសម្បត្តិ", "财富"]],
+  ["ពិសិដ្ឋ", "Piseth", "boy", "Metal", ["special, excellent", "ពិសេស ប្រសើរ", "特别、出众"]],
+  ["រស្មី", "Reaksmey", "girl", "Fire", ["ray of light", "រស្មី ពន្លឺ", "光芒"]],
+  ["កុសល", "Kosal", "boy", "Wood", ["merit, good deeds", "បុណ្យ អំពើល្អ", "功德、善行"]],
+  ["ជ័យ", "Chey", "boy", "Metal", ["victory", "ជ័យជម្នះ", "胜利"]],
+  ["វីរៈ", "Vireak", "boy", "Fire", ["brave, hero", "ក្លាហាន វីរបុរស", "勇敢、英雄"]],
+  ["ឫទ្ធិ", "Rith", "boy", "Metal", ["power, strength", "ឫទ្ធានុភាព កម្លាំង", "力量"]],
+  ["មុនី", "Mony", "boy", "Water", ["sage, wise one", "អ្នកប្រាជ្ញ", "圣人、智者"]],
+  ["បុរី", "Borey", "boy", "Earth", ["city, town", "ទីក្រុង", "城市"]],
+  ["សុភាព", "Sopheap", "any", "Wood", ["polite, gentle", "សុភាពរាបសា ទន់ភ្លន់", "礼貌、温和"]],
+  ["សោភា", "Sophea", "girl", "Fire", ["beauty, radiance", "ភាពស្រស់ស្អាត រុងរឿង", "美丽、光彩"]],
+  ["ពន្លក", "Ponlok", "any", "Wood", ["new shoot, sprout", "ពន្លកដើមឈើដុះថ្មី", "新芽"]],
+  ["ទេវី", "Tevy", "girl", "Fire", ["goddess", "ទេពធីតា", "女神"]],
+  ["អរុណ", "Arun", "boy", "Fire", ["dawn", "ពេលព្រឹកព្រលឹម", "黎明"]],
+  ["សាគរ", "Sakor", "boy", "Water", ["ocean, sea", "សមុទ្រ", "海洋"]],
+  ["វាសនា", "Veasna", "boy", "Fire", ["destiny, good fortune", "វាសនា សំណាង", "命运、福分"]],
+];
+
+// [name, origin, g, el, [meaning en, km, zh]]
+export const EN_NAMES = [
+  ["Ethan", "Hebrew", "boy", "Earth", ["strong, firm", "រឹងមាំ មាំមួន", "坚强、坚定"]],
+  ["Adam", "Hebrew", "boy", "Earth", ["man; linked to the word for \"earth\"", "មនុស្ស ទាក់ទងនឹងពាក្យ «ដី»", "人；与\"土地\"一词有关"]],
+  ["Henry", "Germanic", "boy", "Earth", ["ruler of the home", "អ្នកគ្រប់គ្រងផ្ទះ", "一家之主"]],
+  ["Andrew", "Greek", "boy", "Earth", ["manly, strong", "ក្លាហាន រឹងមាំ", "有男子气概、强壮"]],
+  ["Leo", "Latin", "boy", "Fire", ["lion", "សត្វតោ", "狮子"]],
+  ["Aiden", "Irish", "boy", "Fire", ["little fire", "ភ្លើងតូច", "小火焰"]],
+  ["Felix", "Latin", "boy", "Fire", ["lucky, happy", "សំណាង រីករាយ", "幸运、快乐"]],
+  ["Oliver", "Latin, through French", "boy", "Wood", ["linked to the olive tree", "ទាក់ទងនឹងដើមអូលីវ", "与橄榄树有关"]],
+  ["Forrest", "English", "boy", "Wood", ["forest", "ព្រៃឈើ", "森林"]],
+  ["Clement", "Latin", "boy", "Wood", ["merciful, gentle", "មេត្តា ទន់ភ្លន់", "仁慈、温和"]],
+  ["Daniel", "Hebrew", "boy", "Metal", ["God is my judge", "ព្រះជាចៅក្រមរបស់ខ្ញុំ", "神是我的审判者"]],
+  ["William", "Germanic", "boy", "Metal", ["resolute protector", "អ្នកការពារដ៏ម៉ឺងម៉ាត់", "坚定的保护者"]],
+  ["Alexander", "Greek", "boy", "Metal", ["defender of the people", "អ្នកការពារប្រជាជន", "人民的守护者"]],
+  ["Victor", "Latin", "boy", "Metal", ["winner, conqueror", "អ្នកឈ្នះ", "胜利者"]],
+  ["Jasper", "Persian", "boy", "Metal", ["treasurer; also a gemstone", "អ្នករក្សាទ្រព្យ ក៏ជាឈ្មោះត្បូងមួយប្រភេទ", "管理财宝的人；也是一种宝石"]],
+  ["Dylan", "Welsh", "boy", "Water", ["son of the sea", "កូនសមុទ្រ", "大海之子"]],
+  ["Kai", "Hawaiian", "boy", "Water", ["sea (in Hawaiian)", "សមុទ្រ (ភាសាហាវ៉ៃ)", "大海（夏威夷语）"]],
+  ["Emma", "Germanic", "girl", "Earth", ["whole, universal", "ពេញលេញ សកល", "完整、普遍"]],
+  ["Terra", "Latin", "girl", "Earth", ["earth", "ផែនដី", "大地"]],
+  ["Clara", "Latin", "girl", "Fire", ["bright, clear", "ភ្លឺ ច្បាស់", "明亮、清澈"]],
+  ["Stella", "Latin", "girl", "Fire", ["star", "ផ្កាយ", "星星"]],
+  ["Aurora", "Latin", "girl", "Fire", ["dawn", "ពេលអរុណរះ", "黎明"]],
+  ["Joy", "English", "girl", "Fire", ["joy", "សេចក្ដីរីករាយ", "喜悦"]],
+  ["Lily", "English", "girl", "Wood", ["the lily flower", "ផ្កាលីលី", "百合花"]],
+  ["Rose", "Latin", "girl", "Wood", ["the rose flower", "ផ្កាកុលាប", "玫瑰花"]],
+  ["Chloe", "Greek", "girl", "Wood", ["young green shoot", "ពន្លកខៀវខ្ចី", "嫩绿的新芽"]],
+  ["Grace", "Latin", "girl", "Wood", ["grace, kindness", "សេចក្ដីសប្បុរស ភាពថ្លៃថ្នូរ", "恩典、优雅"]],
+  ["Olivia", "Latin", "girl", "Wood", ["linked to the olive", "ទាក់ទងនឹងផ្លែអូលីវ", "与橄榄有关"]],
+  ["Hannah", "Hebrew", "girl", "Wood", ["grace, favour", "ព្រះគុណ", "恩惠"]],
+  ["Victoria", "Latin", "girl", "Metal", ["victory", "ជ័យជម្នះ", "胜利"]],
+  ["Ruby", "Latin", "girl", "Metal", ["the red gemstone ruby", "ត្បូងទទឹម", "红宝石"]],
+  ["Pearl", "English", "girl", "Metal", ["pearl", "គុជ", "珍珠"]],
+  ["Sophia", "Greek", "girl", "Water", ["wisdom", "ប្រាជ្ញា", "智慧"]],
+  ["Luna", "Latin", "girl", "Water", ["moon", "ព្រះចន្ទ", "月亮"]],
+  ["Marina", "Latin", "girl", "Water", ["of the sea", "នៃសមុទ្រ", "属于大海的"]],
+  ["Serena", "Latin", "girl", "Water", ["calm, serene", "ស្ងប់ស្ងាត់", "平静、安详"]],
+  ["River", "English", "any", "Water", ["river", "ទន្លេ", "河流"]],
+  ["Sage", "Latin, through French", "any", "Wood", ["wise; also the sage herb", "ឈ្លាសវៃ ក៏ជាឈ្មោះរុក្ខជាតិមួយ", "睿智；也是鼠尾草"]],
+];
+
+// [characters, pinyin, g, el, [meaning en, km, zh]]
+export const ZH_NAMES = [
+  ["浩宇", "Hàoyǔ", "boy", "Water", ["vast as the universe", "ធំធេងដូចសកលលោក", "浩瀚如宇宙"]],
+  ["泽宇", "Zéyǔ", "boy", "Water", ["blessings as wide as the universe", "ពរជ័យធំទូលាយដូចសកលលោក", "恩泽广如宇宙"]],
+  ["博文", "Bówén", "boy", "Water", ["widely learned, well-read", "ចេះដឹងទូលំទូលាយ", "博学多才"]],
+  ["明哲", "Míngzhé", "boy", "Fire", ["bright and wise", "ភ្លឺស្វាង និងឈ្លាសវៃ", "聪明睿智"]],
+  ["晨阳", "Chényáng", "boy", "Fire", ["morning sun", "ព្រះអាទិត្យពេលព្រឹក", "清晨的太阳"]],
+  ["志勇", "Zhìyǒng", "boy", "Fire", ["brave and determined", "ឆន្ទៈមុតមាំ និងក្លាហាន", "有志气、勇敢"]],
+  ["嘉树", "Jiāshù", "boy", "Wood", ["a fine, flourishing tree", "ដើមឈើល្អ លូតលាស់", "美好的树木"]],
+  ["林森", "Línsēn", "boy", "Wood", ["forest", "ព្រៃឈើ", "森林"]],
+  ["志坚", "Zhìjiān", "boy", "Earth", ["firm will", "ឆន្ទៈមុតមាំ", "意志坚定"]],
+  ["磊", "Lěi", "boy", "Earth", ["open-hearted; a heap of stones", "ចិត្តទូលាយ ថ្មគរជាគំនរ", "光明磊落；石头堆积"]],
+  ["锦程", "Jǐnchéng", "boy", "Metal", ["a bright, splendid future", "អនាគតភ្លឺស្វាង", "前程似锦"]],
+  ["鑫", "Xīn", "boy", "Metal", ["prosperity (three \"gold\" signs)", "ភាពរុងរឿង (មានសញ្ញា «មាស» បី)", "兴盛（三个\"金\"）"]],
+  ["凯", "Kǎi", "boy", "Metal", ["triumphant", "ជ័យជម្នះ", "凯旋、胜利"]],
+  ["雨涵", "Yǔhán", "girl", "Water", ["rain; gentle and tolerant", "ភ្លៀង ចិត្តទន់ភ្លន់ និងអត់ធ្មត់", "雨水；有涵养、宽容"]],
+  ["诗涵", "Shīhán", "girl", "Water", ["poetic and gracious", "មានចិត្តកំណាព្យ និងសុភាពរាបសា", "诗意而有涵养"]],
+  ["婉清", "Wǎnqīng", "girl", "Water", ["gentle and pure", "ទន់ភ្លន់ និងបរិសុទ្ធ", "温婉清纯"]],
+  ["晓月", "Xiǎoyuè", "girl", "Water", ["the moon at dawn", "ព្រះចន្ទពេលព្រឹកព្រលឹម", "拂晓的月亮"]],
+  ["慧敏", "Huìmǐn", "girl", "Water", ["wise and quick-minded", "ឈ្លាសវៃ និងរហ័សរហួន", "聪慧敏捷"]],
+  ["欣怡", "Xīnyí", "girl", "Fire", ["joyful and happy", "រីករាយ សប្បាយចិត្ត", "欣喜愉快"]],
+  ["若曦", "Ruòxī", "girl", "Fire", ["like the morning sunlight", "ដូចពន្លឺព្រះអាទិត្យពេលព្រឹក", "如晨光一般"]],
+  ["晨星", "Chénxīng", "any", "Fire", ["morning star", "ផ្កាយព្រឹក", "清晨的星星"]],
+  ["梓萱", "Zǐxuān", "girl", "Wood", ["catalpa tree and daylily (carefree)", "ដើមឈើ និងផ្កា (គ្មានកង្វល់)", "梓树与萱草（无忧）"]],
+  ["芷若", "Zhǐruò", "girl", "Wood", ["two fragrant herbs", "រុក្ខជាតិក្រអូបពីរ", "两种香草"]],
+  ["芳菲", "Fāngfēi", "girl", "Wood", ["fragrant flowers", "ផ្កាក្រអូប", "花草芳香"]],
+  ["静怡", "Jìngyí", "girl", "Earth", ["calm and joyful", "ស្ងប់ និងរីករាយ", "安静愉悦"]],
+  ["思琪", "Sīqí", "girl", "Metal", ["thoughtful; fine jade", "គិតវែងឆ្ងាយ ត្បូងដ៏ល្អ", "善思；美玉"]],
+  ["佳琪", "Jiāqí", "girl", "Metal", ["fine jade", "ត្បូងដ៏ល្អ", "美玉"]],
+];
+
+// "Combine": one meaning, a name for it in each language. [meaning en/km/zh, el, g, km [script, roman], en {boy, girl}, zh {boy, girl} as [chars, pinyin]]
+export const MIX_NAMES = [
+  [["star", "ផ្កាយ", "星星"], "Fire", "any", ["តារា", "Dara"], { boy: "Stella", girl: "Stella" }, { boy: ["晨星", "Chénxīng"], girl: ["晨星", "Chénxīng"] }],
+  [["moon", "ព្រះចន្ទ", "月亮"], "Water", "girl", ["ចន្ទា", "Chanda"], { girl: "Luna" }, { girl: ["晓月", "Xiǎoyuè"] }],
+  [["flower", "ផ្កា", "花"], "Wood", "girl", ["បុប្ផា", "Bopha"], { girl: "Flora" }, { girl: ["芳菲", "Fāngfēi"] }],
+  [["wisdom", "ប្រាជ្ញា", "智慧"], "Water", "any", ["បញ្ញា", "Panha"], { boy: "Sage", girl: "Sophia" }, { girl: ["慧敏", "Huìmǐn"], boy: ["博文", "Bówén"] }],
+  [["victory", "ជ័យជម្នះ", "胜利"], "Metal", "boy", ["ជ័យ", "Chey"], { boy: "Victor" }, { boy: ["凯", "Kǎi"] }],
+  [["happiness, joy", "សេចក្ដីសុខ សេចក្ដីរីករាយ", "幸福、喜悦"], "Fire", "any", ["សុខា", "Sokha"], { boy: "Felix", girl: "Joy" }, { girl: ["欣怡", "Xīnyí"] }],
+  [["light", "ពន្លឺ", "光"], "Fire", "girl", ["រស្មី", "Reaksmey"], { girl: "Clara" }, { girl: ["若曦", "Ruòxī"] }],
+  [["brave", "ក្លាហាន", "勇敢"], "Fire", "boy", ["វីរៈ", "Vireak"], { boy: "Leo" }, { boy: ["志勇", "Zhìyǒng"] }],
+  [["precious gem", "ត្បូងដ៏មានតម្លៃ", "宝石"], "Metal", "any", ["ពេជ្រ", "Pich"], { boy: "Jasper", girl: "Ruby" }, { girl: ["佳琪", "Jiāqí"] }],
+  [["sea", "សមុទ្រ", "大海"], "Water", "any", ["សាគរ", "Sakor"], { boy: "Dylan", girl: "Marina" }, {}],
+  [["new green shoot", "ពន្លកថ្មី", "新芽"], "Wood", "any", ["ពន្លក", "Ponlok"], { girl: "Chloe" }, {}],
+];
+// The English names used only in MIX_NAMES, with their meanings (for the "explain a name" lookup)
+export const EN_EXTRA = [["Flora", "Latin", "girl", "Wood", ["flower", "ផ្កា", "花"]]];
+
+// Shop / business name ideas. [name, roman, el, [meaning en, km, zh]]
+export const BIZ = {
+  km: [
+    ["សិរីមង្គល", "Serey Mongkol", "Fire", ["glory and blessing", "សិរីរុងរឿង និងមង្គល", "荣耀与吉祥"]],
+    ["ជ័យមង្គល", "Chey Mongkol", "Metal", ["victory and blessing", "ជ័យជម្នះ និងមង្គល", "胜利与吉祥"]],
+    ["សុខសំណាង", "Sok Samnang", "Earth", ["happiness and luck", "សេចក្ដីសុខ និងសំណាង", "幸福与好运"]],
+    ["តារាមាស", "Dara Meas", "Fire", ["golden star", "ផ្កាយមាស", "金色的星星"]],
+    ["ពន្លឺថ្មី", "Ponleu Thmey", "Fire", ["new light", "ពន្លឺថ្មី", "新的光芒"]],
+    ["ពេជ្ររុងរឿង", "Pich Rung Roeung", "Metal", ["flourishing diamond", "ពេជ្រដែលរុងរឿង", "璀璨的钻石"]],
+    ["ចម្រើនសុខ", "Chamroeun Sok", "Wood", ["growing happiness", "សេចក្ដីសុខដែលរីកចម្រើន", "幸福日增"]],
+    ["សាគរមាស", "Sakor Meas", "Water", ["golden ocean", "សមុទ្រមាស", "金色的海洋"]],
+    ["ឫស្សីមាស", "Russey Meas", "Wood", ["golden bamboo", "ឫស្សីមាស", "金色的竹子"]],
+    ["ភ្នំមាស", "Phnom Meas", "Earth", ["golden mountain", "ភ្នំមាស", "金山"]],
+  ],
+  zh: [
+    ["鑫隆", "Xīnlóng", "Metal", ["prosperity and abundance", "ភាពរុងរឿង និងសម្បូរបែប", "兴旺昌隆"]],
+    ["金福", "Jīnfú", "Metal", ["gold and good fortune", "មាស និងសំណាងល្អ", "金与福"]],
+    ["福源", "Fúyuán", "Water", ["the source of good fortune", "ប្រភពនៃសំណាងល្អ", "福气之源"]],
+    ["泰和", "Tàihé", "Earth", ["peace and harmony", "សន្តិភាព និងភាពសុខដុមរមនា", "安泰祥和"]],
+    ["和顺", "Héshùn", "Earth", ["harmony and smooth going", "សុខដុមរមនា និងរលូន", "和气顺利"]],
+    ["恒达", "Héngdá", "Earth", ["lasting success", "ជោគជ័យយូរអង្វែង", "持久通达"]],
+    ["昌隆", "Chānglóng", "Fire", ["thriving and prosperous", "រីកចម្រើន និងរុងរឿង", "昌盛兴隆"]],
+    ["德盛", "Déshèng", "Fire", ["virtue and flourishing", "គុណធម៌ និងភាពរីកចម្រើន", "德行兴盛"]],
+    ["森茂", "Sēnmào", "Wood", ["a lush, thriving forest", "ព្រៃឈើខៀវស្រងាត់", "森林茂盛"]],
+  ],
+  en: [
+    ["Golden Lotus", "", "Metal", ["gold and the lotus flower", "មាស និងផ្កាឈូក", "金色莲花"]],
+    ["Silver Bell", "", "Metal", ["a bright silver bell", "កណ្ដឹងប្រាក់", "银铃"]],
+    ["Lucky Star", "", "Fire", ["a star that brings luck", "ផ្កាយនាំសំណាង", "幸运星"]],
+    ["Sunrise", "", "Fire", ["the rising sun, a fresh start", "ព្រះអាទិត្យរះ ការចាប់ផ្ដើមថ្មី", "日出，新的开始"]],
+    ["Green Leaf", "", "Wood", ["growth and freshness", "ការលូតលាស់ និងភាពស្រស់", "成长与清新"]],
+    ["Evergreen", "", "Wood", ["always green, lasting", "ខៀវស្រងាត់ជានិច្ច យូរអង្វែង", "四季常青、长久"]],
+    ["Blue River", "", "Water", ["a calm, flowing river", "ទន្លេហូរស្ងប់", "平静流淌的河"]],
+    ["Moonlight", "", "Water", ["soft light of the moon", "ពន្លឺព្រះចន្ទ", "月光"]],
+    ["Golden Field", "", "Earth", ["a rich harvest field", "វាលស្រែមាស ផលច្រើន", "金色的丰收田野"]],
+    ["Stone Bridge", "", "Earth", ["strong and steady", "រឹងមាំ និងស្ថិរភាព", "坚固稳重"]],
+  ],
+};

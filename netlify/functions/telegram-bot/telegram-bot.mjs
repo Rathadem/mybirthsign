@@ -21,6 +21,7 @@
 import crypto from "node:crypto";
 import { getStore } from "@netlify/blobs";
 import { answer, loadSiteIndex, loadDaily, getEngine, TEXT, detectLang, langFromCode, phnomPenhToday, SITE } from "./core.mjs";
+import { prepare as namesPrepare, answer as namesAnswer, toText as namesText, nameInput } from "../../lib/names.mjs";
 
 export const config = { path: "/api/telegram-bot" };
 
@@ -77,7 +78,7 @@ async function send(token, chat, text) {
 }
 
 // ------------------------------------------------------------------ Claude
-function claudeWith(deadline) {
+function claudeWith(deadline, maxTokens = 900) {
   return async (system, messages) => {
     const key = AI_KEY();
     if (!key) throw Object.assign(new Error("no AI key"), { code: "no-ai-key" });
@@ -87,7 +88,7 @@ function claudeWith(deadline) {
       const r = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST", signal: ctl.signal,
         headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
-        body: JSON.stringify({ model: MODEL(), max_tokens: 900, system, messages }),
+        body: JSON.stringify({ model: MODEL(), max_tokens: maxTokens, system, messages }),
       });
       if (!r.ok) {
         const tx = await r.text().catch(() => "");
@@ -98,6 +99,26 @@ function claudeWith(deadline) {
       return (j.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
     } finally { clearTimeout(t); }
   };
+}
+
+// ------------------------------------------------------------------ name tools (/babyname, /namemeaning, /shopname)
+// The same tools as https://mybirthsign.com/names (netlify/lib/names.mjs): Claude when the key works, else the built-in lists.
+const NAME_CMDS = ["babyname", "namemeaning", "shopname", "names"];
+const NAMES_HELP = {
+  en: "👶 Name tools (also at https://mybirthsign.com/names):\n\n/babyname 15/08/2027 girl\nBaby name ideas for a birth date or due date. Add boy or girl, and km, en, zh or mix (all three) for the name language, and a family name if you like.\n\n/namemeaning Sokha\nThe meaning of a name (add a birth date to see how it fits the zodiac).\n\n/shopname coffee shop km en\nShop name ideas (add the owner's birth date if you like).",
+  km: "👶 កម្មវិធីជ្រើសឈ្មោះ (មាននៅ https://mybirthsign.com/km/names ផងដែរ)៖\n\n/babyname 15/08/2027 ស្រី\nគំនិតឈ្មោះកូន តាមថ្ងៃកំណើត ឬថ្ងៃគ្រប់ខែ។ បន្ថែម ប្រុស ឬ ស្រី ហើយ ខ្មែរ អង់គ្លេស ចិន ឬ បញ្ចូលគ្នា សម្រាប់ភាសាឈ្មោះ និងនាមត្រកូល បើចង់។\n\n/namemeaning សុខា\nអត្ថន័យនៃឈ្មោះ (បន្ថែមថ្ងៃកំណើត ដើម្បីមើលថាត្រូវនឹងរាសីឬទេ)។\n\n/shopname ហាងកាហ្វេ ខ្មែរ\nគំនិតឈ្មោះហាង (បន្ថែមថ្ងៃកំណើតម្ចាស់ហាង បើចង់)។",
+  zh: "👶 起名工具（网页版：https://mybirthsign.com/zh/names）：\n\n/babyname 15/08/2027 女\n按出生日期或预产期推荐宝宝名字。可以加上 男 或 女，以及名字语言 中文、英文、高棉语 或 组合，也可以加上姓氏。\n\n/namemeaning 欣怡\n查询名字的含义（加上出生日期，可看看与生肖是否相合）。\n\n/shopname 咖啡店 中文\n店铺起名建议（也可以加上店主的出生日期）。",
+};
+async function nameCommand(c, args, L, token, chat, started) {
+  const input = c === "names" ? null : nameInput(c, args, L);
+  if (!input) { await send(token, chat, NAMES_HELP[L]); return false; }
+  const prep = namesPrepare(input);
+  if (prep.error) { await send(token, chat, NAMES_HELP[L]); return false; }
+  tg(token, "sendChatAction", { chat_id: chat, action: "typing" }, 2000);
+  const res = await namesAnswer(prep, { ai: AI_KEY() ? claudeWith(started + BUDGET_MS, 1100) : null });
+  await send(token, chat, namesText(res, L, `${SITE}/${L === "en" ? "" : L + "/"}names?from=tg`));
+  console.log(`telegram-bot: name tool ${prep.req.mode} lang=${L} source=${res.source}${res.aiError ? " aiError=" + res.aiError : ""} in ${Date.now() - started} ms`);
+  return true;
 }
 
 // ------------------------------------------------------------------ one Telegram message
@@ -119,6 +140,13 @@ async function handleUpdate(upd, token, context, started) {
   if (cmd) {
     const c = cmd[1].toLowerCase(), CL = S.lang || hint;
     if (c === "reset") { try { await st.delete(key); } catch { /* nothing kept */ } await send(token, chat, TEXT.reset[CL]); return; }
+    if (NAME_CMDS.includes(c)) {
+      const NL = cmd[2] ? detectLang(cmd[2], CL) : CL, today = phnomPenhToday();
+      if (S.day !== today) { S.day = today; S.count = 0; }
+      if ((S.count || 0) >= DAILY_LIMIT()) { await send(token, chat, TEXT.limit[NL]); await save(S); return; }
+      if (await nameCommand(c, cmd[2], NL, token, chat, started)) S.count = (S.count || 0) + 1;
+      await save({ ...S, lang: NL }); return;
+    }
     if (c === "today") text = cmd[2] || TEXT.today[CL];
     else if (c === "start" || c === "help" || !cmd[2]) { await send(token, chat, TEXT.start[CL]); await save({ ...S, lang: CL }); return; }
     else text = cmd[2];                                                     // "/ask what is ..." -> the question
@@ -175,9 +203,9 @@ async function status(token) {
 }
 
 const COMMANDS = {
-  en: [["start", "Start / how to use"], ["today", "Today's fortune for the 12 signs"], ["reset", "Delete my birthday and our chat"], ["help", "What I can do"]],
-  km: [["start", "ចាប់ផ្ដើម / របៀបប្រើ"], ["today", "សំណាងថ្ងៃនេះ សម្រាប់រាសីទាំង 12"], ["reset", "លុបថ្ងៃកំណើត និងការជជែករបស់ខ្ញុំ"], ["help", "អ្វីដែលខ្ញុំអាចជួយបាន"]],
-  zh: [["start", "开始 / 使用方法"], ["today", "今日 12 生肖运势"], ["reset", "删除我的生日和聊天记录"], ["help", "我能做什么"]],
+  en: [["start", "Start / how to use"], ["today", "Today's fortune for the 12 signs"], ["babyname", "Baby name ideas (add a date, e.g. 15/08/2027 girl)"], ["namemeaning", "The meaning of a name"], ["shopname", "Shop name ideas"], ["reset", "Delete my birthday and our chat"], ["help", "What I can do"]],
+  km: [["start", "ចាប់ផ្ដើម / របៀបប្រើ"], ["today", "សំណាងថ្ងៃនេះ សម្រាប់រាសីទាំង 12"], ["babyname", "គំនិតឈ្មោះកូន (ឧ. 15/08/2027 ស្រី)"], ["namemeaning", "អត្ថន័យនៃឈ្មោះ"], ["shopname", "គំនិតឈ្មោះហាង"], ["reset", "លុបថ្ងៃកំណើត និងការជជែករបស់ខ្ញុំ"], ["help", "អ្វីដែលខ្ញុំអាចជួយបាន"]],
+  zh: [["start", "开始 / 使用方法"], ["today", "今日 12 生肖运势"], ["babyname", "宝宝起名（例如 15/08/2027 女）"], ["namemeaning", "名字含义"], ["shopname", "店铺起名"], ["reset", "删除我的生日和聊天记录"], ["help", "我能做什么"]],
 };
 const ABOUT = {
   en: ["Kru Toch ✨ Your Friendly Zodiac Guide from mybirthsign.com", "Kru Toch ✨ Your Friendly Zodiac Guide from MyBirthSign (mybirthsign.com).\n\nSend your birthday to get your Chinese zodiac sign, check love or business compatibility, and ask about today's luck, Khmer and Chinese traditions, festivals and anything on the website. English, ខ្មែរ, 中文.\n\nZodiac readings are tradition, for fun."],

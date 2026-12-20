@@ -4260,3 +4260,57 @@ html { scroll-padding-top: calc(var(--hdr-h, 60px) + 16px); }
 .lm-gold b, .lm-gold small { color: #2a2140; }
 @media (max-width: 820px) { .ph-groups { grid-template-columns: 1fr; } .ph-kinds { grid-template-columns: 1fr; } .ys-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .lm-m b { writing-mode: vertical-rl; transform: rotate(180deg); font-size: .62rem; } .lm-m { padding: 6px 0; } .lm-bar { gap: 2px; } }
+
+/* ---------- Name tools page (names.html, js/names.js) ---------- */
+.nm-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 18px; }
+.nm-form .nm-tab { min-width: 0; overflow-wrap: anywhere; min-height: 48px; margin: 0; padding: 8px 10px; border-radius: 12px; border: 1px solid rgba(231,194,122,.45); background: rgba(26,19,64,.7); color: #e9e2ff; font-size: .98rem; font-weight: 700; line-height: 1.3; cursor: pointer; box-shadow: none; }
+.nm-form .nm-tab:hover { background: rgba(60,40,140,.75); }
+.nm-form .nm-tab[aria-selected="true"] { background: linear-gradient(90deg,#ff5fa5,#8a5cff); border-color: transparent; color: #fff; }
+.nm-tab:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.nm-page .nm-panel .wed-opt-row { margin-top: 0; }
+.nm-langs { border: 0; margin: 14px 0 0; padding: 0; min-width: 0; }
+.nm-langs legend { padding: 0; margin: 0 0 8px; color: #fff; font-weight: 700; font-size: .92rem; }
+.nm-chip { display: inline-flex; align-items: center; gap: 8px; margin: 0 8px 8px 0; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(231,194,122,.45); background: rgba(26,19,64,.6); color: #f1ecff; cursor: pointer; }
+.nm-page .nm-form .nm-chip { display: inline-flex; margin: 0 8px 8px 0; font-weight: 600; }
+.nm-chip input { width: 18px; height: 18px; accent-color: #ff5fa5; margin: 0; }
+.nm-chip:has(input:checked) { border-color: #ffb3d4; background: rgba(255,95,165,.22); }
+.nm-field { margin-top: 8px; }
+.nm-input { display: block; width: 100%; box-sizing: border-box; height: 50px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(231,194,122,.45); background: #fff; color: #1d1a33; font: inherit; font-size: 1rem; }
+.nm-input:focus-visible { outline: 3px solid #e7c27a; outline-offset: 2px; }
+.nm-wrap { max-width: 1060px; }
+.nm-wrap:empty { display: none; }
+.nm-loading, .nm-empty { text-align: center; color: #e3dcf7; padding: 18px 0; }
+.nm-sign { margin: 8px auto 18px; padding: 18px 20px; border-radius: 18px; border: 1.5px solid rgba(231,194,122,.6); background: linear-gradient(135deg, rgba(26,19,64,.92), rgba(12,8,34,.95)); text-align: center; }
+.nm-sign-h { margin: 0 0 8px; border: 0; padding: 0; font: 700 clamp(1.2rem, 3vw, 1.6rem) Georgia, serif; color: #ffe3a3; }
+.nm-sign-note { margin: 0 0 8px; color: #e3dcf7; font-size: .92rem; }
+.nm-sign-facts { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; color: #f1ecff; }
+.nm-sign-link { color: #f3d28a; font-weight: 600; }
+.nm-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.nm-card { min-width: 0; padding: 16px 18px; border-radius: 16px; border: 1px solid rgba(231,194,122,.4); background: rgba(26,19,64,.75); }
+.nm-card-wide { grid-column: 1 / -1; max-width: 680px; margin: 0 auto; width: 100%; box-sizing: border-box; }
+.nm-card-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.nm-name { font: 700 1.7rem Georgia, "Noto Sans Khmer", serif; color: #ffe3a3; line-height: 1.3; overflow-wrap: anywhere; }
+.nm-name:lang(km) { font-family: "Kantumruy Pro", "Noto Sans Khmer", sans-serif; }
+.nm-roman { color: #d9d0f2; font-size: 1rem; }
+.nm-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.nm-tag { padding: 2px 10px; border-radius: 999px; background: rgba(138,92,255,.28); color: #efe9ff; font-size: .8rem; }
+.nm-meaning { margin: 8px 0 6px; color: #fff; font-weight: 600; }
+.nm-also { margin: 0 0 6px; color: #e9e2ff; font-size: .92rem; }
+.nm-why { margin: 0; color: #d9d0f2; font-size: .9rem; line-height: 1.55; }
+.nm-dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; margin: 12px 0 0; }
+.nm-dl dt { color: #f3d28a; font-weight: 700; }
+.nm-dl dd { margin: 0; color: #f1ecff; }
+.nm-foot { text-align: center; margin: 18px auto 8px; max-width: 760px; }
+.nm-tip { color: #fff; margin: 0 0 8px; }
+.nm-source { color: #cdbfee; font-size: .86rem; margin: 0 0 12px; }
+.nm-more { min-height: 48px; padding: 0 26px; border-radius: 999px; border: 1px solid rgba(231,194,122,.6); background: rgba(26,19,64,.8); color: #ffe3a3; font: 700 1rem inherit; cursor: pointer; }
+.nm-more:disabled { opacity: .7; cursor: wait; }
+.nm-tg { text-align: center; color: #e3dcf7; }
+@media (max-width: 900px) { .nm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .nm-grid { grid-template-columns: 1fr; }
+  .nm-tabs { grid-template-columns: 1fr; gap: 6px; }
+  .nm-form .nm-tab { min-height: 44px; }
+  .nm-dl { grid-template-columns: 1fr; gap: 2px; }
+  .nm-dl dd { margin-bottom: 8px; }
+}
