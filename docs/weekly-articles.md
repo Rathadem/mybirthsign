@@ -18,7 +18,7 @@ Each run publishes **the first row below whose status is `pending`**, then marks
 | 8 | 2026-12-07 | fire-element-in-each-sign | Fire Goat, Fire Horse, Fire Snake: The Fire Element in Each Sign | Follows #7 | five-elements-explained, animal guides | published 2026-11-30 |
 | 9 | 2026-12-14 | chinese-cambodian-lunar-new-year | How Chinese-Cambodian Families Celebrate Lunar New Year | Lead-up to 6 Feb 2027 | animal guides | published 2026-12-07 |
 | 10 | 2026-12-21 | choose-wedding-date-2027-khmer-calendar | Choosing a 2027 Wedding Date with the Khmer Calendar | Couples plan early | wedding-date (tool), khmer-calendar | published 2026-12-14 |
-| 11 | 2026-12-28 | khmer-lunar-year-2027-at-a-glance | The 2027 Khmer Lunar Year at a Glance | New Year's week; dates from momentkh | khmer-calendar, khmer-leap-months | pending |
+| 11 | 2026-12-28 | khmer-lunar-year-2027-at-a-glance | The 2027 Khmer Lunar Year at a Glance | New Year's week; dates from momentkh | khmer-calendar, khmer-leap-months | published 2026-12-21 |
 | 12 | 2027-01-04 | year-of-the-goat-vs-khmer-year | Year of the Goat vs. the Khmer Year of the Goat: Why the Dates Differ | Lunar New Year (Feb) vs Khmer New Year (April) | khmer-animal-year-sak, khmer-new-year-animal-year | pending |
 | 13 | 2027-01-11 | meak-bochea-2027 | Meak Bochea 2027: Meaning and How It's Observed | Full moon of Meakh; date from momentkh | cambodian-buddhist-holy-days | pending |
 | 14 | 2027-01-18 | lunar-new-year-preparations | Lunar New Year Preparations: Cleaning, Offerings and What to Avoid | Three weeks before 6 Feb 2027 | animal guides | pending |
