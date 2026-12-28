@@ -217,8 +217,50 @@ function goldenMd(md) {
     return goldenLook(l);
   }).join("\n");
 }
+// the 60-second video's scene pictures in the pack text, on New Year days (see isNewYear)
+function newYearMd(md, on) {
+  if (!on) return md;
+  let top = "", sub = "", fence = false;
+  return md.split("\n").map((l) => {
+    if (/^```/.test(l)) { fence = !fence; return l; }
+    if (!fence && /^## /.test(l)) { top = l; sub = ""; return l; }
+    if (!fence && /^#{3,4} /.test(l)) { sub = l; return l; }
+    if (fence || !/^## 60-second video/.test(top)) return l;
+    if (!sub && l.trim() && !/^New Year look/.test(l)) return `${l}\n\nNew Year look (29 December – 4 January): the scenes are set on New Year's night with fireworks, and the Copy buttons paste the New Year style line.`;
+    if (/^### Scene \d/.test(sub) && l.trim() && !/^(English|Khmer) voice: /.test(l)) return newYearLook(l);
+    return l;
+  }).join("\n");
+}
 export const STYLE = "Vertical 9:16. Festive golden-fortune fantasy film, like a Khmer lucky-blessing poster brought to life, with the rich photorealistic look of a high-budget fantasy epic that blends Khmer royal heritage with the grandeur of a Chinese historical fantasy drama. Real human faces with natural skin texture, the zodiac characters saved in Flow, each named after its animal (@Rat, @Ox, @Tiger, @Rabbit, @Dragon, @Snake, @Horse, @Goat, @Monkey, @Rooster, @Dog, @Pig): a guardian warrior in ornate armor themed on the animal, with a lifelike animal beside them (realistic anatomy, real fur, feathers or scales), always exactly as in the saved character picture, noble and powerful (never cute toys or cartoons). Setting in every shot: " + GOLD_SET + "; any temple terrace, steps, causeway, pond or lotus pool named in a scene is part of this golden set (golden steps, a small golden lotus pool beside the stage, golden lanterns). A living, magical golden sky in every shot: warm glowing clouds drift slowly, gold coins and gold ingots spin and rain down gently, sparkles twinkle and red-and-gold silk ribbons float in the air. Action and magic in the style of a Chinese fantasy (xianxia) drama: graceful wire-fu flying leaps, slow-motion martial-arts moves, flowing robes and capes, glowing sword energy and swirling qi light, always without blood, injury or fighting between characters. Golden magic: shimmering gold particles, flowing ribbons of liquid-gold light and floating gold dust that never hide a face. Physically real lighting: bright warm golden light, a soft glow rising from the treasure, warm golden rim light, volumetric light rays; colors imperial gold, ruby red, warm cream and jade green accents. Cinematic depth of field, smooth slow camera movement, high-end visual effects, 4K detail. The zodiac guardians and their animals never talk and never move their mouths; only Chanda, the presenter, speaks. No text, no letters, no subtitles, no watermark, no logos, no cartoon or plastic look, no low-quality CGI.";
 export const STYLE_WIDE = STYLE.replace("Vertical 9:16.", "Horizontal 16:9 (standard YouTube video).");
+// New Year look (owner's request, 28/12/2026): from 29 December to 4 January the lucky video (the 60-second video)
+// leaves the golden treasure stage for a New Year night full of fireworks, and Chanda opens with a New Year line and
+// closes with a New Year wish. The other videos keep the golden look. Every year, no code change needed.
+export const isNewYear = (iso) => { const md = String(iso).slice(5, 10); return md >= "12-29" || md <= "01-04"; };
+export const newYearOf = (iso) => Number(String(iso).slice(0, 4)) + (String(iso).slice(5, 7) === "12" ? 1 : 0);
+export const NY_SET = "a festive temple terrace on New Year's night in front of Angkor-style temple towers lit in warm gold, hung with rows of glowing red and gold lanterns and jasmine-and-marigold garlands, with a still lotus pool that mirrors the fireworks";
+export const NY_SKY = "A New Year night sky in every shot: big fireworks burst slowly across the deep-blue sky in gold, ruby red, jade green and silver, sparkling trails fall like glittering rain, small golden sparks drift through the air and the colorful glow flickers softly across the faces, the animals and the temple; the fireworks stay behind the characters and never hide a face.";
+export const STYLE_NY = STYLE
+  .replace("Festive golden-fortune fantasy film, like a Khmer lucky-blessing poster brought to life,", "Joyful New Year's night celebration film, like a Khmer New Year greeting card brought to life,")
+  .replace(GOLD_SET, NY_SET)
+  .replace("(golden steps, a small golden lotus pool beside the stage, golden lanterns)", "(lantern-lit steps, the small lotus pool beside the terrace, red and gold lanterns)")
+  .replace(/A living, magical golden sky in every shot:[^.]*\./, NY_SKY)
+  .replace("bright warm golden light, a soft glow rising from the treasure, warm golden rim light, volumetric light rays; colors imperial gold, ruby red, warm cream and jade green accents", "night scene lit by warm lantern glow and the colorful flashes of the fireworks, golden rim light on the characters, soft haze catching the firework light; colors night blue, gold, ruby red and jade green")
+  + " Celebration mood: hopeful, joyful and warm, the start of a brand-new year.";
+const NY_RULES = [
+  [/a radiant golden sky with glowing clouds/g, "a deep-blue night sky bursting with fireworks"],
+  [/Angkor Wat in warm golden light/g, "Angkor Wat glowing under New Year fireworks"],
+  [/golden-lit temple terrace/g, "lantern-lit temple terrace"], [/golden-lit sky/g, "fireworks-lit night sky"],
+  [/Golden-lit/g, "Lantern-lit"], [/golden-lit/g, "lantern-lit"],
+  [/(A|a) huge radiant golden sun-disc/g, "$1 huge golden firework burst"], [/golden sun-disc's/g, "golden firework's"], [/golden sun-disc/g, "golden firework burst"],
+  [/warm golden sky/g, "fireworks-filled night sky"], [/golden sky/g, "fireworks-filled night sky"],
+  [/golden round stage/g, "lantern-lit terrace"], [/golden stage/g, "lantern-lit terrace"],
+  [/gold coins and gold ingots spin and rain down gently/g, "firework sparks drift down gently"],
+];
+const NY_SCENE = " New Year's night: behind them, fireworks bloom across the deep-blue sky in gold, red and jade green, their sparkling trails falling like glittering rain and their glow flickering over the scene; red and gold lanterns sway on the terrace.";
+// rewrites a 60-second-video picture prompt (already in the golden look) into the New Year night; spoken words stay
+export const newYearLook = (t) => typeof t !== "string" || !t.trim() ? t
+  : t.split(/("[^"\n]*")/).map((part, i) => (i % 2 ? part : NY_RULES.reduce((x, [re, to]) => x.replace(re, to), part))).join("").replace(/\s*$/, "") + NY_SCENE;
 // ONE fixed voice for Chanda, word for word the same in every clip of every video, so Flow keeps the same voice
 export const VOICE_EN = "identical in every clip of this series (the same woman, same timbre, same pitch, same accent, same speed, same energy): a young Cambodian woman in her mid-twenties speaking clear, natural English with a neutral accent, medium-high pitch, a soft, warm and bright tone, a gentle smile in her voice, the same calm, cheerful energy from the first word to the last (never louder, faster, deeper, older or more dramatic), a steady pace of about 150 words per minute, even volume, recorded close to a good studio microphone in a quiet room with no echo or reverb; no whispering, no singing, no other voices";
 export const VOICE_KM = "identical in every clip of this series (the same woman, same timbre, same pitch, same speed, same energy): a native Cambodian woman in her mid-twenties speaking Khmer with clear, standard Phnom Penh pronunciation, medium-high pitch, a soft, warm and bright tone, a gentle smile in her voice, the same calm, cheerful energy from the first word to the last (never louder, faster, deeper, older or more dramatic), speaking slightly slowly (about 85 to 90 percent of normal speed), pronouncing every Khmer word fully and clearly with natural Khmer rhythm and a short pause between sentences, even volume, recorded close to a good studio microphone in a quiet room with no echo or reverb; not English-accented, not robotic, no whispering, no singing, no other voices,";
@@ -1421,6 +1463,25 @@ export function buildPack(iso, F, forSign, data = null, P = null, edits = null) 
     v.scenes = v.scenes.slice(); v.scenes[0] = ["The hook – Chanda on camera", hostShot, en, kmL];
     v.hookMd = `### Opening hook – 5 options\n${H0.list.map(([style, e, k], i) => `${i === H0.win ? "★ " : ""}${i + 1}. ${style}\n   English: ${e}\n   Khmer: ${k}`).join("\n")}\n★ = used to open this video (the hook changes from day to day). Why: ${H0.why}`;
   });
+  // New Year days (29 Dec – 4 Jan): the lucky video opens with a New Year hook and ends with a New Year wish; Chanda
+  // holds a sparkler in the first scene and watches the fireworks with the animal in the last one
+  const NY = isNewYear(iso), NYY = newYearOf(iso), nyBefore = iso.slice(5, 7) === "12";
+  if (NY) VIDEOS.filter((v) => v.id === "60s").forEach((v) => {
+    const mdd = iso.slice(5, 10);
+    const hook = mdd === "12-31" ? [`Tonight we welcome New Year ${NYY}! Today is ${aDay} ${day} day, and the ${day} ends the year with a Great Day.`, `យប់នេះ យើងស្វាគមន៍ឆ្នាំថ្មី ${NYY}! ថ្ងៃនេះជាថ្ងៃឆ្នាំ${dayKm} ហើយឆ្នាំ${dayKm}បិទឆ្នាំចាស់ ដោយថ្ងៃល្អខ្លាំង។`]
+      : nyBefore ? [`New Year ${NYY} is almost here! Only one sign has a Great Day today. Is it yours?`, `ឆ្នាំថ្មី ${NYY} ជិតមកដល់ហើយ! ថ្ងៃនេះ មានតែមួយរាសីគត់ ដែលមានថ្ងៃល្អខ្លាំង។ តើជារាសីរបស់អ្នកឬទេ?`]
+      : mdd === "01-01" ? [`Happy New Year ${NYY}! The first day of the year is ${aDay} ${day} day. Is the ${day} your sign?`, `សួស្តីឆ្នាំថ្មី ${NYY}! ថ្ងៃដំបូងនៃឆ្នាំថ្មី គឺជាថ្ងៃឆ្នាំ${dayKm}។ តើអ្នកកើតឆ្នាំ${dayKm}ឬទេ?`]
+      : [`Happy New Year ${NYY}! The new year has begun, and today is ${aDay} ${day} day. Is it your lucky sign?`, `សួស្តីឆ្នាំថ្មី ${NYY}! ឆ្នាំថ្មីបានចាប់ផ្ដើមហើយ ថ្ងៃនេះជាថ្ងៃឆ្នាំ${dayKm}។ តើជារាសីសំណាងរបស់អ្នកឬទេ?`];
+    const wish = nyBefore ? [`Happy New Year ${NYY} in advance! May the new year bring you good health, luck and happiness. Follow MyBirthSign!`, `សូមជូនពរឆ្នាំថ្មី ${NYY} ទុកជាមុន! សូមឲ្យឆ្នាំថ្មីនាំមកនូវសុខភាពល្អ សំណាង និងសុភមង្គល។ តាមដាន MyBirthSign!`]
+      : [`Happy New Year ${NYY}! May this year bring you good health, luck and happiness. See you tomorrow on MyBirthSign!`, `សួស្តីឆ្នាំថ្មី ${NYY}! សូមឲ្យឆ្នាំនេះ នាំមកនូវសុខភាពល្អ សំណាង និងសុភមង្គល។ ជួបគ្នាថ្ងៃស្អែក នៅ MyBirthSign!`];
+    const last = v.scenes.length - 1;
+    v.scenes = v.scenes.map((sc, i) => {
+      if (i === 0) return [sc[0], `${sc[1].replace(/\s*$/, "")} In one hand she holds a small sparkler that crackles with golden sparks, held low and away from her face.`, hook[0], hook[1], ...sc.slice(4)];
+      if (i === last) return [sc[0], `${sc[1].replace(/\s*$/, "")} At the end, Chanda and the ${dl} turn to look up together as one giant golden firework blooms above the temple.`, wish[0], wish[1], ...sc.slice(4)];
+      return sc;
+    });
+    v.hookMd += `\nNew Year (29 December – 4 January): the video opens with this New Year line instead:\n   English: ${hook[0]}\n   Khmer: ${hook[1]}\nand ends with this New Year wish:\n   English: ${wish[0]}\n   Khmer: ${wish[1]}`;
+  });
   const storyKw = `${day.toLowerCase()} bedtime story, zodiac story for kids, Chinese zodiac ${day.toLowerCase()}, Year of the ${day}, lucky color today, Khmer story, Cambodian story`;
   const META = {
     "60s": { topic: `Today's luckiest zodiac animal, the ${day}, in 80 seconds. For viewers who follow Chinese zodiac signs, especially people born in the Year of the ${day}, scrolling Facebook Reels and TikTok.`,
@@ -2121,7 +2182,8 @@ ${srtKm}\`\`\`
 ${srtEn}\`\`\`
 `;
   if (LOOK_MODE === "golden") for (const v of [v60, ...Object.values(vids)]) if (v && v.id !== "story") for (const sc of v.scenes || []) if (sc.picture) sc.picture = goldenLook(sc.picture);
-  return { md: goldenMd(md), srtKm, srtEn, srtVid, v60, vids, line: `${iso}: ${day} day · lucky ${lucky.join(", ")} · careful ${careful.join(", ") || "none"}${same ? " · site wording" : ""}` };
+  if (NY && v60) for (const sc of v60.scenes || []) if (sc.picture) sc.picture = newYearLook(sc.picture);
+  return { md: newYearMd(goldenMd(md), NY), newYear: NY, srtKm, srtEn, srtVid, v60, vids, line: `${iso}: ${day} day · lucky ${lucky.join(", ")} · careful ${careful.join(", ") || "none"}${same ? " · site wording" : ""}${NY ? " · New Year look" : ""}` };
 }
 
 // the full set of 12 character prompts (profile pictures / collection artwork / video references)

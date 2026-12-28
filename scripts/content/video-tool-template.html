@@ -328,7 +328,7 @@ details.sec[open] > summary::before { transform: rotate(90deg); }
     ORDER.forEach(function (a, i) { texts["c" + i] = CHAR(a); });
     texts.chost = HOST_CHAR;
     (p.vids || []).forEach(function (vv) { texts["srt_" + vv.id + "_km"] = p.srtVid[vv.id].km; texts["srt_" + vv.id + "_en"] = p.srtVid[vv.id].en; });
-    $("pack").__texts = texts; $("pack").__voices = voices;
+    $("pack").__texts = texts; $("pack").__voices = voices; $("pack").__ny = !!p.newYear;
   }
 
   // side menu: every section, grouped; a slide-in drawer on phones
@@ -397,23 +397,28 @@ details.sec[open] > summary::before { transform: rotate(90deg); }
     document.querySelectorAll(".menu a").forEach(function (x) { x.classList.toggle("on", x === a); });
   });
 
+  // New Year days (29 Dec – 4 Jan): the 60-second (lucky) video's scenes are copied with the New Year style line
+  function styleFor(b, base) {
+    var sec = b.closest("details.sec"), h = (sec && sec.querySelector("h2") && sec.querySelector("h2").textContent) || "";
+    return $("pack").__ny && /^60-second video/.test(h) ? STYLE_NY : base;
+  }
   document.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     var T = $("pack").__texts || {};
     if (b.dataset.copy) { e.preventDefault(); copy(T[b.dataset.copy], b, document.getElementById(b.dataset.copy)); }
     else if (b.dataset.flow) {
       var k = b.dataset.flow.split("|"), v = $("pack").__voices[k[0]][k[1]];
-      copy(STYLE + "\n\n" + T[b.dataset.pre] + "\n\n" + v, b, document.getElementById(b.dataset.pre));
+      copy(styleFor(b, STYLE) + "\n\n" + T[b.dataset.pre] + "\n\n" + v, b, document.getElementById(b.dataset.pre));
     } else if (b.dataset.nine) {
       var full = T[b.dataset.pre], lines = full.split("\n");
       var scene9 = lines.filter(function (l) { return !/^(English|Khmer) voice: /.test(l); }).join("\n");
       var vl = lines.filter(function (l) { return l.indexOf(b.dataset.nine === "en" ? "English voice: " : "Khmer voice: ") === 0; })[0] || "";
       var secT = (b.closest("details.sec") && b.closest("details.sec").querySelector("h2").textContent) || "";
-      copy((/^Long YouTube|^Story video/.test(secT) ? STYLE_WIDE : STYLE) + "\n\n" + scene9 + "\n\n" + vl.replace(/^(English|Khmer) voice: /, ""), b, document.getElementById(b.dataset.pre));
+      copy(styleFor(b, /^Long YouTube|^Story video/.test(secT) ? STYLE_WIDE : STYLE) + "\n\n" + scene9 + "\n\n" + vl.replace(/^(English|Khmer) voice: /, ""), b, document.getElementById(b.dataset.pre));
     } else if (b.dataset.mute) {
       var fullM = T[b.dataset.pre] || "", secM = (b.closest("details.sec") && b.closest("details.sec").querySelector("h2").textContent) || "";
       var sceneM = fullM.split("\n").filter(function (l) { return !/^(English|Khmer) voice: /.test(l); }).join("\n");
-      copy(mute((/^Long YouTube|^Story video/.test(secM) ? STYLE_WIDE : STYLE) + "\n\n" + sceneM) + "\n\n" + NO_VOICE, b, document.getElementById(b.dataset.pre));
+      copy(mute(styleFor(b, /^Long YouTube|^Story video/.test(secM) ? STYLE_WIDE : STYLE) + "\n\n" + sceneM) + "\n\n" + NO_VOICE, b, document.getElementById(b.dataset.pre));
     } else if (b.dataset.go) set(b.dataset.go);
   });
   // "Copy – music & sound only" (owner's request, 16/11/2026): the scene without any voice, for adding the voice-over
