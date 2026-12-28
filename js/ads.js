@@ -231,8 +231,43 @@
     try { popTab(); } catch (e) { /* the result stays as it is */ }
     setTimeout(function () { try { popBox(); } catch (e) { /* the result stays as it is */ } }, 600);   // the result shows first
   }
+  // ---- sponsored buttons (the owner's request, 28/12/2026): a clearly labelled button that opens SMARTLINK in a new tab ----
+  // Where: under a tool's result (after the visitor checks), under the 12 signs on the daily fortune pages, above the
+  // "What's next" box at the end of articles, and under the Name Ideas results. Never on a page without ads.js.
+  var SPONSOR_TXT = { en: ["Sponsored", "🎁 Open a sponsored offer"], km: ["ការផ្សាយពាណិជ្ជកម្ម", "🎁 បើកការផ្ដល់ជូនពីអ្នកឧបត្ថម្ភ"],
+    zh: ["广告", "🎁 打开赞助优惠"] }[LANG] || ["Sponsored", "🎁 Open a sponsored offer"];
+  function sponsorEl() {
+    if (!document.getElementById("mbs-sponsor-css")) {
+      var st = document.createElement("style"); st.id = "mbs-sponsor-css";
+      st.textContent = ".mbs-sponsor{display:block;text-align:center;margin:20px auto;max-width:520px;padding:0 16px;box-sizing:border-box;clear:both}" +
+        ".mbs-sponsor-lab{display:block;margin:0 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#b4a9d6}" +
+        ".mbs-sponsor-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;max-width:100%;box-sizing:border-box;padding:10px 22px;border:1px solid #d4af37;border-radius:999px;background:rgba(212,175,55,.12);color:#ffe3a3;font-weight:700;font-size:15px;line-height:1.3;text-decoration:none}" +
+        ".mbs-sponsor-btn:hover,.mbs-sponsor-btn:focus-visible{background:rgba(212,175,55,.25);color:#fff}" +
+        (LANG === "km" ? ".mbs-sponsor-lab{letter-spacing:0;text-transform:none;font-size:12px}" : "");   // Khmer: never letter-spaced
+      document.head.appendChild(st);
+    }
+    var box = document.createElement("div");
+    box.className = "mbs-sponsor";
+    box.innerHTML = '<span class="mbs-sponsor-lab"></span><a class="mbs-sponsor-btn" target="_blank" rel="sponsored nofollow noopener"></a>';
+    box.firstChild.textContent = SPONSOR_TXT[0];
+    var a = box.lastChild; a.textContent = SPONSOR_TXT[1]; a.href = SMARTLINK;
+    return box;
+  }
+  function sponsorNear(el, before) {
+    if (!SMARTLINK || !el || !el.parentNode) return;
+    var sib = before ? el.previousElementSibling : el.nextElementSibling;
+    if (sib && sib.className === "mbs-sponsor") return;          // already there
+    el.parentNode.insertBefore(sponsorEl(), before ? el : el.nextSibling);
+  }
+  function sponsorPage() {
+    sponsorNear(document.querySelector(".fx-grid"), false);                  // daily fortune: under the 12 signs
+    sponsorNear(document.querySelector("main aside.next-steps"), true);      // articles: above "What's next"
+    var nm = document.getElementById("nm-result");                           // Name Ideas: under the results, once there are some
+    if (nm && "MutationObserver" in window) new MutationObserver(function () { if (nm.childNodes.length) sponsorNear(nm, false); }).observe(nm, { childList: true });
+  }
   // My Horoscope: js/app.js sends "mbs:checker-result" after it shows the result
   document.addEventListener("mbs:checker-result", popAd);
+  document.addEventListener("mbs:checker-result", function () { try { sponsorNear(document.getElementById("result"), false); } catch (e) { /* fine */ } });
   // the other check buttons: this runs after the page's own submit handler, so the result (or an error) is already on the page
   document.addEventListener("submit", function (e) {
     var f = e.target, id = f && f.id;
@@ -243,8 +278,10 @@
     if (er && !er.hidden && er.textContent.trim()) return;   // the tool showed an error: no ad
     if (!res || !res.innerHTML.trim()) return;               // no result on the page
     popAd();
+    try { sponsorNear(res, false); } catch (err) { /* fine */ }
   });
   function start() {
+    try { sponsorPage(); } catch (e) { /* the page stays as it is */ }
     // each native spot gets its own code, from the top of the page down; a spot without a code becomes a banner spot
     var nat = document.querySelectorAll('.mbs-ad[data-ad="native"]');
     for (var q = 0; q < nat.length; q++) {
