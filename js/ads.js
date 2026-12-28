@@ -161,7 +161,9 @@
   // Check buttons: My Horoscope (/checker; also when it runs from the homepage "Find my sign"), Check Compatibility (homepage
   // and /compatibility), Compare Signs, Check Business Compatibility and Find Best Wedding Dates. An error (missing or
   // wrong date) shows no ad. Nothing here changes how any result is worked out.
-  var SMARTLINK = "";   // Adsterra Smartlink address for a new-tab ad; removed at the owner's request on 29/10/2026 (empty = off)
+  // Adsterra Smartlink_2 (ID 33145670), traffic type Mainstream with adult ads off (the owner's request, 28/12/2026).
+  // Never use an "Adult" Smartlink here: the site is for all ages. Empty "" = no new-tab ad.
+  var SMARTLINK = "https://asiafilm.org/4/9acedd2b5de3faf5f360a32fe7169c79";
   var POP_WAIT = 3;
   var TOOLS = { "compat-form": ["compat-result", ""], "cmp-form": ["cmp-result", "cmp-error"], "cs-form": ["cs-result", "cs-error"],
     "biz-form": ["biz-result", "biz-form-error"], "wedding-form": ["wedding-result", "wed-error"] };
